@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Log in' if mode == 'login' else 'Create account' }} · {{ app_name }}{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block content %}
+<main class="auth-wrap">
+  <div class="auth-card glass">
+    {% include "_logo.html" %}
+    {% if mode == 'login' %}
+      <h1>Welcome back</h1>
+      <p class="muted">Log in to your matters.</p>
+    {% else %}
+      <h1>Create your advocate account</h1>
+      <p class="muted">Your matters stay private to your account.</p>
+    {% endif %}
+
+    <form id="auth-form" data-mode="{{ mode }}" novalidate>
+      {% if mode == 'register' %}
+      <label>Full name<input name="name" autocomplete="name" required minlength="2" placeholder="Adv. Priya Sharma"></label>
+      <div class="two">
+        <label>Bar enrolment no. <span class="opt">(optional)</span><input name="bar_enrolment_no" placeholder="D/1234/2016"></label>
+        <label>State Bar Council <span class="opt">(optional)</span><input name="state_bar" placeholder="Telangana"></label>
+      </div>
+      {% endif %}
+      <label>Email<input name="email" type="email" autocomplete="email" required placeholder="you@chambers.in"></label>
+      <label>Password<input name="password" type="password" autocomplete="{{ 'current-password' if mode == 'login' else 'new-password' }}" required minlength="{{ 1 if mode == 'login' else 8 }}" placeholder="{{ 'Your password' if mode == 'login' else 'At least 8 characters' }}"></label>
+      <p class="form-error" role="alert" hidden></p>
+      <button class="btn primary lg block" type="submit">{{ 'Log in' if mode == 'login' else 'Create account' }}</button>
+    </form>
+
+    <p class="switch">
+      {% if mode == 'login' %}New here? <a href="/register">Create an account</a>{% else %}Already registered? <a href="/login">Log in</a>{% endif %}
+    </p>
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}<script src="/static/js/auth.js?v=1" defer></script>{% endblock %}

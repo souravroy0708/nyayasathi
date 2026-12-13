@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block body_class %}landing{% endblock %}
+{% block content %}
+<header class="nav">
+  {% include "_logo.html" %}
+  <nav>
+    <a href="/login" class="btn ghost">Log in</a>
+    <a href="/register" class="btn primary">Create advocate account</a>
+  </nav>
+</header>
+
+<main class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow">For enrolled advocates · BNS · BNSS · BSA</span>
+    <h1>Your case, <em>both sides</em>, cited.</h1>
+    <p class="lead">Tell the client's story, drop in the FIR and screenshots. NyayaSathi maps the sections, builds the prosecution's strongest case, answers it point by point, and gives you a lawful strategy, with every authority checked against a live source.</p>
+    <div class="cta">
+      <a href="/register" class="btn primary lg">Start a matter</a>
+      <a href="/login" class="btn ghost lg">I have an account</a>
+    </div>
+    <ul class="trust">
+      <li>Old IPC/CrPC equivalents shown</li>
+      <li>Citations verified at research time</li>
+      <li>Speak, type, paste or upload</li>
+    </ul>
+  </div>
+
+  <div class="hero-card glass" aria-hidden="true">
+    <div class="hc-head"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="hc-title">Case brief · v1</span></div>
+    <div class="hc-row"><span class="chip gold">BNS 318(4)</span><span class="muted">Cheating · earlier IPC 420</span><span class="badge ok">verified</span></div>
+    <div class="hc-row"><span class="chip gold">BNS 316(2)</span><span class="muted">Criminal breach of trust · earlier IPC 406</span><span class="badge ok">verified</span></div>
+    <div class="hc-split">
+      <div><h4>Opponent</h4><p>No goods supplied after full payment. <span class="pill strong">strong</span></p></div>
+      <div><h4>Our answer</h4><p>Failed deal, part repaid: no dishonest intent at the start. <span class="pill strong">strong</span></p></div>
+    </div>
+    <div class="hc-row"><span class="chip teal">Next</span><span class="muted">Anticipatory bail · BNSS s.482</span></div>
+  </div>
+</main>
+
+<section class="features">
+  <article class="glass"><h3>One page, every input</h3><p>Type or dictate in English, Hindi and more. Paste chats, drop PDFs, FIR scans and screenshots.</p></article>
+  <article class="glass"><h3>Two-sided by design</h3><p>A prosecution view argued to win, and a defence view that must answer each point.</p></article>
+  <article class="glass"><h3>Latest law, not memory</h3><p>Sections and precedents are researched live from official and established legal sources.</p></article>
+</section>
+
+<footer class="foot">AI-assisted analysis for advocates. Not a substitute for professional judgement. Verify before filing.</footer>
+{% endblock %}

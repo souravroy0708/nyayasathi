@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Workspace · {{ app_name }}{% endblock %}
+{% block body_class %}workspace{% endblock %}
+{% block content %}
+<header class="topbar">
+  <button class="icon-btn only-mobile" id="menu-btn" aria-label="Open matters list">
+    <svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  {% include "_logo.html" %}
+  {% if demo_mode %}<span class="demo-badge" title="Set ANTHROPIC_API_KEY to enable real analysis">Demo mode</span>{% endif %}
+  <div class="spacer"></div>
+  <div class="user-menu">
+    <span class="avatar" aria-hidden="true">{{ user.name[:1]|upper }}</span>
+    <span class="user-name">{{ user.name }}</span>
+    <button class="btn ghost sm" id="logout-btn">Log out</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <button class="btn primary block" id="new-matter-btn">
+      <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      New matter
+    </button>
+    <input class="search" id="matter-search" type="search" placeholder="Search matters" aria-label="Search matters">
+    <ul class="matter-list" id="matter-list" aria-label="Your matters"></ul>
+  </aside>
+  <div class="scrim only-mobile" id="scrim" hidden></div>
+
+  <main class="main" id="main">
+    <!-- Empty state -->
+    <section class="empty" id="empty-state">
+      <div class="empty-inner">
+        <h1>{% set parts = user.name.replace('Advocate ', '').replace('Adv. ', '').replace('Adv ', '').split(' ') %}Good to see you, {{ parts[0] }}.</h1>
+        <p class="muted">Start a matter: tell the story, attach the FIR, and get both sides of the case in minutes.</p>
+        <button class="btn primary lg" id="empty-new-btn">Start a new matter</button>
+        <div class="tips">
+          <div class="glass"><b>Speak</b><span>Dictate in English, Hindi, Telugu, Tamil and more.</span></div>
+          <div class="glass"><b>Paste</b><span>Paste chats, or paste a screenshot straight into the box.</span></div>
+          <div class="glass"><b>Drop</b><span>Drag FIRs, notices, PDFs and photos anywhere on the page.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Matter workspace -->
+    <section class="matter" id="matter-view" hidden>
+      <div class="matter-head">
+        <input class="title-input" id="m-title" maxlength="200" aria-label="Matter title" placeholder="Matter title">
+        <div class="meta-row">
+          <div class="seg" role="radiogroup" aria-label="We act for">
+            <button type="button" role="radio" data-side="defence">Accused · Defence</button>
+            <button type="button" role="radio" data-side="complainant">Complainant</button>
+          </div>
+          <select id="m-state" aria-label="State"></select>
+          <select id="m-court" aria-label="Court level">
+            <option value="">Court level</option>
+            <option>Police station / pre-court</option>
+            <option>Magistrate court</option>
+            <option>Sessions court</option>
+            <option>High Court</option>
+            <option>Supreme Court</option>
+          </select>
+          <label class="date-field">Offence date <input type="date" id="m-date"></label>
+          <span class="save-state" id="save-state" aria-live="polite"></span>
+          <button class="icon-btn danger" id="delete-matter-btn" title="Delete matter" aria-label="Delete matter">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 12h8l1-12M9 7V4h6v3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="composer glass" id="composer">
+        <div class="composer-label">
+          <h2>Case details</h2>
+          <span class="muted">What happened, when, who is involved, what the FIR says, what the client wants. Any order is fine.</span>
+        </div>
+        <textarea id="m-narrative" rows="9" placeholder="e.g. My client Ramesh took ₹4,50,000 from the complainant in March 2026 to supply steel. The supplier failed, he returned ₹1,50,000 in June. On 1 Sept 2026 an FIR was registered at Madhapur PS under cheating and breach of trust. Police have sent a notice to appear on Monday…"></textarea>
+        <div class="dropzone" id="dropzone" hidden><div>Drop files to attach</div></div>
+        <ul class="files" id="file-list"></ul>
+        <div class="composer-bar">
+          <button class="tool" id="mic-btn" type="button" aria-pressed="false" title="Dictate">
+            <svg viewBox="0 0 24 24" width="18" height="18"><rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+            <span id="mic-label">Speak</span>
+          </button>
+          <select id="mic-lang" class="tool-select" aria-label="Dictation language">
+            <option value="en-IN">English (India)</option>
+            <option value="hi-IN">हिन्दी</option>
+            <option value="te-IN">తెలుగు</option>
+            <option value="ta-IN">தமிழ்</option>
+            <option value="bn-IN">বাংলা</option>
+            <option value="mr-IN">मराठी</option>
+            <option value="kn-IN">ಕನ್ನಡ</option>
+            <option value="gu-IN">ગુજરાતી</option>
+            <option value="ml-IN">മലയാളം</option>
+          </select>
+          <label class="tool" title="Attach PDF, DOCX, TXT or images">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M20 12l-8 8a5 5 0 0 1-7-7l8-8a3.5 3.5 0 0 1 5 5l-8 8a2 2 0 0 1-3-3l7-7" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+            <span>Attach</span>
+            <input type="file" id="file-input" multiple accept=".pdf,.docx,.txt,.md,.csv,image/*" hidden>
+          </label>
+          <span class="hint muted">or paste / drop files</span>
+          <div class="spacer"></div>
+          <span class="count muted" id="char-count"></span>
+          <button class="btn primary analyse-btn" id="analyse-btn">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="currentColor"/></svg>
+            Analyse case
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress -->
+      <div class="progress glass" id="progress" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <div>
+          <h3>Analysing the case</h3>
+          <ol class="steps" id="steps">
+            <li>Reading the story and documents</li>
+            <li>Working out which law applies (BNS or IPC)</li>
+            <li>Researching sections and precedents</li>
+            <li>Building the other side's strongest case</li>
+            <li>Answering it point by point</li>
+            <li>Verifying every citation</li>
+          </ol>
+          <p class="muted small">Thorough research takes 1 to 3 minutes. You can keep this tab open.</p>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="results" id="results" hidden>
+        <div class="results-head">
+          <div>
+            <h2>Case analysis <span class="ver" id="r-version"></span></h2>
+            <p class="muted small" id="r-meta"></p>
+          </div>
+          <div class="actions">
+            <button class="btn ghost sm" id="rerun-btn">Re-run</button>
+            <a class="btn ghost sm" id="export-btn" href="#" download>Download brief (.md)</a>
+            <button class="btn ghost sm" id="print-btn">Print / PDF</button>
+          </div>
+        </div>
+        <div class="verify-banner" id="verify-banner"></div>
+        <nav class="tabs" id="tabs" role="tablist"></nav>
+        <div class="tab-panel glass" id="tab-panel" role="tabpanel"></div>
+      </div>
+
+      <!-- Chat -->
+      <div class="chat glass" id="chat" hidden>
+        <h2>Ask about this matter</h2>
+        <div class="messages" id="messages"></div>
+        <form class="chat-form" id="chat-form">
+          <textarea id="chat-input" rows="1" placeholder="e.g. What if the injury report says simple hurt? Draft grounds for anticipatory bail." required></textarea>
+          <button class="btn primary" type="submit">Send</button>
+        </form>
+      </div>
+      <p class="disclaimer">AI-generated analysis for enrolled advocates. Verify every section, punishment and precedent against the official source before relying on it.</p>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/app.js?v=1" defer></script>{% endblock %}

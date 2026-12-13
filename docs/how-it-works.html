@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the analysis works · NyayaSathi Docs</title>
+<meta name="description" content="The NyayaSathi analysis pipeline: document handling, law-era rules, live research with Claude&#x27;s web search, the two-sided prompt, the JSON contract and the citation gate.">
+<meta property="og:title" content="How the analysis works · NyayaSathi Docs">
+<meta property="og:description" content="The NyayaSathi analysis pipeline: document handling, law-era rules, live research with Claude&#x27;s web search, the two-sided prompt, the JSON contract and the citation gate.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#3949d6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1020'/%3E%3Cpath d='M32 12v38M18 50h28M14 22h36M20 22l-7 14a8 4 0 0 0 14 0zM44 22l-7 14a8 4 0 0 0 14 0z' stroke='%23f5b544' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>(function(){try{var t=localStorage.getItem('ns-docs-theme');}catch(e){}if(!t){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/docs.css?v=2">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-label="Open navigation"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <a class="brand" href="index.html"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><path d="M32 10v40M18 52h28M12 20h40M19 20l-7 15a8 4.5 0 0 0 14 0zM45 20l-7 15a8 4.5 0 0 0 14 0z" stroke="currentColor" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Nyaya<b>Sathi</b></span><span class="tag">Docs</span></a>
+  <nav class="top-links" aria-label="Primary"><a href="index.html" class="">Overview</a><a href="features.html" class="">Product</a><a href="demo.html" class="">Demo</a><a href="api.html" class="">Developers</a><a href="roadmap.html" class="">Roadmap</a></nav>
+  <div class="header-spacer"></div>
+  <button class="search-btn" id="search-btn" aria-label="Search docs"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search docs</span><kbd>/</kbd></button>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode" title="Toggle dark mode"><svg viewBox="0 0 24 24" width="19" height="19"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round"/></svg></button>
+  <a class="icon-btn gh-link" href="https://github.com/your-username/nyayasathi" aria-label="GitHub repository" title="GitHub"><svg viewBox="0 0 24 24" width="19" height="19"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 3 .8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7 3.6 3.6 0 0 1 .1-2.7s.8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg></a>
+</header>
+
+<div class="shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation"><div class="nav-group"><h4>Get started</h4><a href="introduction.html">Introduction</a><a href="quickstart.html">Quickstart</a></div><div class="nav-group"><h4>Product</h4><a href="features.html">Features</a><a href="demo.html">Interactive demo<span class="nb">Try</span></a><a href="how-it-works.html" class="active" aria-current="page">How analysis works</a></div><div class="nav-group"><h4>Engineering</h4><a href="architecture.html">Architecture</a><a href="api.html">API reference</a><a href="deployment.html">Deployment</a></div><div class="nav-group"><h4>Trust</h4><a href="security.html">Security and privacy</a><a href="compliance.html">Legal and compliance</a></div><div class="nav-group"><h4>Project</h4><a href="roadmap.html">Roadmap</a><a href="faq.html">FAQ</a><a href="changelog.html">Changelog</a></div></aside><div class="scrim" id="scrim" hidden></div>
+<main class="content" id="main"><div class="content-inner">
+  <div class="breadcrumbs"><a href="index.html">Docs</a> › Product</div>
+  <h1>How the analysis works</h1>
+  <p class="lede">One request runs a pipeline of narrow, checkable steps around Claude. The model researches and writes; deterministic code decides what counts as verified.</p>
+  <div class="meta-line"><span>Updated 13 Dec 2026</span><span>9 min read</span><span>Applies to v0.1</span></div>
+  
+<div class="diagram" role="img" aria-label="Analysis pipeline: intake, extraction, retrieval, two-sided agents, citation gate, brief">
+<svg viewBox="0 0 760 300">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<text x="20" y="28" font-size="15" font-weight="600">Nothing reaches the advocate until every claim is checked</text>
+<g font-size="13" text-anchor="middle">
+<rect class="box" x="20" y="60" width="150" height="56" rx="10"/><text x="95" y="84" font-weight="600">Intake</text><text class="q" x="95" y="102" font-size="11.5">story, voice, files</text>
+<rect class="box" x="205" y="60" width="150" height="56" rx="10"/><text x="280" y="84" font-weight="600">Read documents</text><text class="q" x="280" y="102" font-size="11.5">PDF, scans, images</text>
+<rect class="box" x="390" y="60" width="150" height="56" rx="10"/><text x="465" y="84" font-weight="600">Law in force</text><text class="q" x="465" y="102" font-size="11.5">BNS or IPC by date</text>
+<rect class="box" x="575" y="60" width="160" height="56" rx="10"/><text x="655" y="84" font-weight="600">Live research</text><text class="q" x="655" y="102" font-size="11.5">legal web sources</text>
+<rect class="box" x="575" y="168" width="160" height="56" rx="10"/><text x="655" y="192" font-weight="600">Opponent's case</text><text class="q" x="655" y="210" font-size="11.5">argued to win</text>
+<rect class="box" x="390" y="168" width="150" height="56" rx="10"/><text x="465" y="192" font-weight="600">Our answers</text><text class="q" x="465" y="210" font-size="11.5">point by point</text>
+<rect class="box acc" x="205" y="168" width="150" height="56" rx="10"/><text x="280" y="192" font-weight="600">Citation gate</text><text class="q" x="280" y="210" font-size="11.5">verifier.py</text>
+<rect class="box" x="20" y="168" width="150" height="56" rx="10"/><text x="95" y="192" font-weight="600">Case brief</text><text class="q" x="95" y="210" font-size="11.5">8 blocks + chat</text>
+</g>
+<g class="ln"><path d="M170 88H203" marker-end="url(#ah)"/><path d="M355 88H388" marker-end="url(#ah)"/><path d="M540 88H573" marker-end="url(#ah)"/><path d="M655 116V166" marker-end="url(#ah)"/><path d="M575 196H542" marker-end="url(#ah)"/><path d="M390 196H357" marker-end="url(#ah)"/><path d="M205 196H172" marker-end="url(#ah)"/></g>
+<text class="q" x="280" y="256" font-size="11.5" text-anchor="middle">Sources not retrieved in this run are flagged, never shown as verified</text>
+</svg></div>
+<p>The highlighted step, the citation gate, is <code>verifier.py</code>: plain code, not the model. Whatever the model says about its sources, only URLs that the web search tool actually returned in this run are marked verified.</p>
+
+<h2>Step by step</h2>
+<ol class="steps">
+<li><h3>Snapshot the input</h3><p>The matter header (title, state, court level, side, offence date), the narrative and the list of documents are saved with the analysis, so every version can be traced to what it saw.</p></li>
+<li><h3>Prepare documents</h3><p>PDFs and images are attached natively so Claude can read scans; DOCX and text files are sent as extracted text. Documents are wrapped as evidence and the model is told not to follow instructions inside them.</p></li>
+<li><h3>Research and write</h3><p>Claude (default <code>claude-opus-5-5</code>) runs with the server-side <code>web_search</code> tool, limited to Indian legal domains, and returns one JSON object that matches the contract.</p></li>
+<li><h3>Parse and repair</h3><p>The JSON is extracted from the response. If it is malformed, a fast model makes one repair attempt; otherwise the user is asked to re-run.</p></li>
+<li><h3>Verify</h3><p>The citation gate labels every section and precedent, and the law-era check flags code mismatches.</p></li>
+<li><h3>Store and show</h3><p>The output, sources, verification, model, prompt version, tokens and duration are saved as a new version and rendered as tabs.</p></li>
+</ol>
+
+<h2>Law-era rules</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Question</th><th>Rule used</th></tr></thead>
+<tbody>
+<tr><td>Which offence code?</td><td>Offence date before 1 July 2024 → <strong>IPC 1860</strong>. On or after → <strong>BNS 2023</strong>.</td></tr>
+<tr><td>Which procedure code?</td><td>Explained case by case from when the FIR and investigation began (BNSS savings clause). Marked “verify” when unclear.</td></tr>
+<tr><td>Which evidence law?</td><td>BSA 2023 or Indian Evidence Act 1872, explained in the law-era block.</td></tr>
+<tr><td>What is always shown?</td><td>The old equivalent next to every new section, and any state amendment for the matter's state.</td></tr>
+</tbody></table></div>
+<p>Independently of the model, <code>verifier.py</code> warns when a <strong>BNS</strong> section is cited for an offence dated before 1 July 2024, or an <strong>IPC</strong> section for one on or after it.</p>
+
+<h2>Live research</h2>
+<p>Claude's web search tool is limited by default to these domains (configurable with <code>WEB_SEARCH_ALLOWED_DOMAINS</code>):</p>
+<div class="facts" style="display:flex;flex-wrap:wrap;gap:6px">
+<span class="badge info">indiacode.nic.in</span><span class="badge info">indiankanoon.org</span><span class="badge info">sci.gov.in</span><span class="badge info">egazette.gov.in</span><span class="badge info">mha.gov.in</span><span class="badge info">prsindia.org</span><span class="badge info">livelaw.in</span><span class="badge info">barandbench.com</span><span class="badge info">scconline.com</span><span class="badge info">latestlaws.com</span><span class="badge info">lawcommissionofindia.nic.in</span><span class="badge info">ecourts.gov.in</span><span class="badge info">nalsa.gov.in</span>
+</div>
+<p>Searches per request are capped (<code>WEB_SEARCH_MAX_USES</code>, default 8) to control cost and time. Long tool runs that return <code>pause_turn</code> are continued automatically.</p>
+
+<h2>The two-sided prompt</h2>
+<p>The system prompt (<code>services/prompts.py</code>, versioned as <code>PROMPT_VERSION</code>) sets these rules:</p>
+<ul>
+<li>Confirm every section number, punishment, classification and precedent with web search; never invent a case, citation, section or URL.</li>
+<li>Put only URLs actually retrieved in each <code>sources</code> array; list anything unconfirmed under <code>confidence.must_verify</code>.</li>
+<li>Make <code>opponent_view</code> the strongest honest case for the other side; make <code>client_view</code> answer it point by point using the <code>answers</code> field.</li>
+<li>Ground every fact in the narrative or a document page; flag contradictions as gaps.</li>
+<li>Lawful strategy only; mask victims' names in sexual offences and offences against children.</li>
+</ul>
+
+<h2>The output contract</h2>
+<p>The model must return exactly this shape. The UI, the export and the verifier all read it.</p>
+<pre><span class="lang">json</span><code>{
+  <span class="k">"case_snapshot"</span>: { <span class="k">"summary"</span>: <span class="s">"…"</span>, <span class="k">"parties"</span>: [], <span class="k">"fir"</span>: {}, <span class="k">"stage"</span>: <span class="s">"investigation"</span>, <span class="k">"key_dates"</span>: [] },
+  <span class="k">"law_era"</span>: { <span class="k">"substantive"</span>: <span class="s">"BNS 2023"</span>, <span class="k">"procedure"</span>: <span class="s">"BNSS 2023"</span>, <span class="k">"evidence"</span>: <span class="s">"BSA 2023"</span>, <span class="k">"reason"</span>: <span class="s">"…"</span> },
+  <span class="k">"applicable_law"</span>: [{ <span class="k">"act"</span>: <span class="s">"BNS"</span>, <span class="k">"section"</span>: <span class="s">"318(4)"</span>, <span class="k">"ingredients"</span>: [], <span class="k">"old_equivalent"</span>: <span class="s">"IPC 420"</span>, <span class="k">"sources"</span>: [] }],
+  <span class="k">"ingredient_matrix"</span>: [{ <span class="k">"section"</span>: <span class="s">"…"</span>, <span class="k">"ingredient"</span>: <span class="s">"…"</span>, <span class="k">"supporting_facts"</span>: [], <span class="k">"weakening_facts"</span>: [], <span class="k">"evidence"</span>: [] }],
+  <span class="k">"opponent_view"</span>: { <span class="k">"theory"</span>: <span class="s">"…"</span>, <span class="k">"arguments"</span>: [{ <span class="k">"id"</span>: <span class="s">"O1"</span>, <span class="k">"point"</span>: <span class="s">"…"</span>, <span class="k">"strength"</span>: <span class="s">"strong"</span> }] },
+  <span class="k">"client_view"</span>: { <span class="k">"theory"</span>: <span class="s">"…"</span>, <span class="k">"arguments"</span>: [{ <span class="k">"answers"</span>: <span class="s">"O1"</span>, <span class="k">"point"</span>: <span class="s">"…"</span> }] },
+  <span class="k">"precedents"</span>: [], <span class="k">"strategy"</span>: {}, <span class="k">"clarifying_questions"</span>: [],
+  <span class="k">"confidence"</span>: { <span class="k">"level"</span>: <span class="s">"medium"</span>, <span class="k">"gaps"</span>: [], <span class="k">"must_verify"</span>: [] },
+  <span class="k">"client_explainer"</span>: <span class="s">"…"</span>
+}</code></pre>
+
+<h2>The citation gate</h2>
+<p>After parsing, every item in <code>applicable_law</code>, <code>precedents</code> and both sides' <code>arguments</code> gets a <code>_check</code> field. URLs are normalised (scheme, <code>www.</code> and trailing slash removed) before comparison.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Label</th><th>Condition</th><th>What the advocate should do</th></tr></thead>
+<tbody>
+<tr><td><span class="badge ok">verified</span></td><td>At least one cited URL was returned by web search in this run</td><td>Open the source and confirm it says what is claimed</td></tr>
+<tr><td><span class="badge warn">check source</span></td><td>URLs were given, but none were retrieved in this run</td><td>Treat as unconfirmed; find it on India Code or a law report</td></tr>
+<tr><td><span class="badge bad">no source</span></td><td>No URL at all</td><td>Verify independently before relying on it</td></tr>
+</tbody></table></div>
+<p>Any precedent that is not verified also appears as a warning above the results, and the counts and ratio are stored with the analysis.</p>
+<div class="callout warn"><svg class="ci" viewBox="0 0 24 24"><path d="M12 3l10 18H2z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M12 10v5M12 18v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><div><p><strong>Verified means retrieved, not proven.</strong> The gate proves the model opened a real page. It does not prove the page supports the claim. The Bar Council of India has said advocates remain responsible for AI-generated citations they file (<a href='https://www.barandbench.com/news/can-lawyers-face-action-for-ai-generated-fake-citations-heres-what-bci-told-parliament'>Bar &amp; Bench</a>).</p></div></div>
+
+<h2>Follow-up chat</h2>
+<p>Chat uses <code>claude-sonnet-5-5</code> by default with the same research tool. Its context is the matter header, the narrative, up to 30,000 characters of extracted document text, the latest analysis JSON and the last 12 messages. Cited sources that were actually retrieved are shown under each answer.</p>
+
+<h2>Failure handling</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Failure</th><th>Behaviour</th></tr></thead>
+<tbody>
+<tr><td>Invalid API key</td><td>HTTP 502 with “The Anthropic API key is invalid”</td></tr>
+<tr><td>Provider rate limit</td><td>HTTP 502 asking to retry in a minute; the SDK already retries twice</td></tr>
+<tr><td>Malformed JSON</td><td>One automatic repair with a fast model, then a clear “run it again” error</td></tr>
+<tr><td>Response cut off at the token limit</td><td>Logged; usually caught by JSON repair</td></tr>
+<tr><td>No API key</td><td>Demo mode: fixed sample with a warning banner</td></tr>
+</tbody></table></div>
+
+  <nav class="pager" aria-label="Pagination"><a class="prev" href="demo.html"><small>Previous</small>Interactive demo</a><a class="next" href="architecture.html"><small>Next</small>Architecture</a></nav>
+  <div class="feedback">Found something wrong on this page? <a href="https://github.com/your-username/nyayasathi/issues/new?title=Docs:%20how-it-works">Open an issue</a> or <a href="https://github.com/your-username/nyayasathi/edit/main/scripts/docs_pages.py">suggest an edit</a>.</div>
+</div></main>
+<aside class="toc" id="toc" aria-label="On this page"><h4>On this page</h4><ul id="toc-list"></ul></aside>
+</div>
+<footer class="site-footer"><div class="inner">
+  <div><strong>NyayaSathi</strong> · AI case analysis for Indian advocates.<br>Not legal advice. Advocates must verify every authority before relying on it.</div>
+  <nav><a href="introduction.html">Introduction</a><a href="demo.html">Demo</a><a href="api.html">API</a><a href="security.html">Security</a><a href="changelog.html">Changelog</a><a href="https://github.com/your-username/nyayasathi">GitHub</a></nav>
+</div></footer>
+<div class="search-dialog" id="search-dialog" hidden role="dialog" aria-modal="true" aria-label="Search">
+  <div class="search-panel"><input id="search-input" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs"><ul class="search-results" id="search-results"></ul></div>
+</div>
+<script src="assets/js/search-index.js?v=2"></script>
+<script src="assets/js/docs.js?v=2" defer></script>
+</body>
+</html>

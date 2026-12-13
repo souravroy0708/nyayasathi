@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security and privacy · NyayaSathi Docs</title>
+<meta name="description" content="How NyayaSathi protects client matters: authentication, tenant isolation, upload validation, prompt-injection defence, headers, rate limits, retention and AI provider settings.">
+<meta property="og:title" content="Security and privacy · NyayaSathi Docs">
+<meta property="og:description" content="How NyayaSathi protects client matters: authentication, tenant isolation, upload validation, prompt-injection defence, headers, rate limits, retention and AI provider settings.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#3949d6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1020'/%3E%3Cpath d='M32 12v38M18 50h28M14 22h36M20 22l-7 14a8 4 0 0 0 14 0zM44 22l-7 14a8 4 0 0 0 14 0z' stroke='%23f5b544' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>(function(){try{var t=localStorage.getItem('ns-docs-theme');}catch(e){}if(!t){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/docs.css?v=2">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-label="Open navigation"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <a class="brand" href="index.html"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><path d="M32 10v40M18 52h28M12 20h40M19 20l-7 15a8 4.5 0 0 0 14 0zM45 20l-7 15a8 4.5 0 0 0 14 0z" stroke="currentColor" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Nyaya<b>Sathi</b></span><span class="tag">Docs</span></a>
+  <nav class="top-links" aria-label="Primary"><a href="index.html" class="">Overview</a><a href="features.html" class="">Product</a><a href="demo.html" class="">Demo</a><a href="api.html" class="">Developers</a><a href="roadmap.html" class="">Roadmap</a></nav>
+  <div class="header-spacer"></div>
+  <button class="search-btn" id="search-btn" aria-label="Search docs"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search docs</span><kbd>/</kbd></button>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode" title="Toggle dark mode"><svg viewBox="0 0 24 24" width="19" height="19"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round"/></svg></button>
+  <a class="icon-btn gh-link" href="https://github.com/your-username/nyayasathi" aria-label="GitHub repository" title="GitHub"><svg viewBox="0 0 24 24" width="19" height="19"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 3 .8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7 3.6 3.6 0 0 1 .1-2.7s.8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg></a>
+</header>
+
+<div class="shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation"><div class="nav-group"><h4>Get started</h4><a href="introduction.html">Introduction</a><a href="quickstart.html">Quickstart</a></div><div class="nav-group"><h4>Product</h4><a href="features.html">Features</a><a href="demo.html">Interactive demo<span class="nb">Try</span></a><a href="how-it-works.html">How analysis works</a></div><div class="nav-group"><h4>Engineering</h4><a href="architecture.html">Architecture</a><a href="api.html">API reference</a><a href="deployment.html">Deployment</a></div><div class="nav-group"><h4>Trust</h4><a href="security.html" class="active" aria-current="page">Security and privacy</a><a href="compliance.html">Legal and compliance</a></div><div class="nav-group"><h4>Project</h4><a href="roadmap.html">Roadmap</a><a href="faq.html">FAQ</a><a href="changelog.html">Changelog</a></div></aside><div class="scrim" id="scrim" hidden></div>
+<main class="content" id="main"><div class="content-inner">
+  <div class="breadcrumbs"><a href="index.html">Docs</a> › Trust</div>
+  <h1>Security and privacy</h1>
+  <p class="lede">An accused person's own account of events can hurt them if it leaks. Security in NyayaSathi is part of v0.1, not a later hardening task.</p>
+  <div class="meta-line"><span>Updated 13 Dec 2026</span><span>7 min read</span><span>Applies to v0.1</span></div>
+  
+<h2>Controls in v0.1</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Area</th><th>Control</th></tr></thead>
+<tbody>
+<tr><td><strong>Passwords</strong></td><td>PBKDF2-SHA256 with 390,000 iterations and a random 16-byte salt; constant-time comparison</td></tr>
+<tr><td><strong>Sessions</strong></td><td>HS256 JWT in an HttpOnly, SameSite=Lax cookie (Secure in production), 12-hour expiry</td></tr>
+<tr><td><strong>CSRF</strong></td><td>Mutating requests require the <code>X-Requested-With: fetch</code> header, which browsers cannot add cross-site without CORS</td></tr>
+<tr><td><strong>Isolation</strong></td><td>Every matter and document lookup checks ownership; “not yours” returns the same 404 as “missing”</td></tr>
+<tr><td><strong>Uploads</strong></td><td>Type detected from file signature; allow-list of formats; size and count limits; random file names; files outside the web root</td></tr>
+<tr><td><strong>Prompt injection</strong></td><td>Documents are wrapped as evidence and the model is told to ignore instructions inside them; the model has no tools that can read or change other matters</td></tr>
+<tr><td><strong>Output rendering</strong></td><td>All model text is escaped before display; chat Markdown is rendered by a small allow-list renderer; only http(s) links</td></tr>
+<tr><td><strong>Headers</strong></td><td><code>X-Content-Type-Options: nosniff</code>, <code>X-Frame-Options: DENY</code>, strict referrer policy, microphone limited to the site</td></tr>
+<tr><td><strong>Abuse</strong></td><td>Rate limits on login, analysis and chat</td></tr>
+<tr><td><strong>Secrets</strong></td><td>Environment variables only; app refuses to start in production with the default secret</td></tr>
+<tr><td><strong>Deletion</strong></td><td>Deleting a matter removes its rows and files from disk</td></tr>
+</tbody></table></div>
+
+<h2>Threat model (summary)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Threat</th><th>Mitigation</th><th>Residual risk</th></tr></thead>
+<tbody>
+<tr><td>Another user reads a matter</td><td>Ownership check on every query; tested</td><td><span class="badge ok">Low</span></td></tr>
+<tr><td>Session theft via XSS</td><td>HttpOnly cookie; escaped rendering</td><td><span class="badge ok">Low</span></td></tr>
+<tr><td>Malicious PDF instructs the model</td><td>Evidence wrapping; no cross-matter tools; human review</td><td><span class="badge warn">Medium</span></td></tr>
+<tr><td>Fabricated citation reaches court</td><td>Citation gate; warnings; “verify before filing” in every export</td><td><span class="badge warn">Medium</span></td></tr>
+<tr><td>Server or disk compromise</td><td>Hardened host; backups; planned encryption at rest</td><td><span class="badge warn">Medium</span></td></tr>
+<tr><td>Brute-force login</td><td>Rate limits; strong hashing</td><td><span class="badge ok">Low</span></td></tr>
+</tbody></table></div>
+
+<h2>Data flow to the AI provider</h2>
+<p>During an analysis, the matter header, narrative and documents are sent to Anthropic's API. For real client data:</p>
+<ul class="check-list">
+<li>Use an Anthropic commercial plan with zero data retention</li>
+<li>Do not enable any training on inputs</li>
+<li>Tell clients, in your engagement terms, that an AI research tool is used</li>
+</ul>
+
+<h2>Planned hardening</h2>
+<ul>
+<li>Encryption at rest for uploads with per-account keys</li>
+<li>Multi-factor authentication and Bar enrolment verification</li>
+<li>Audit log of views, exports and deletions</li>
+<li>Configurable retention (for example, matter closed plus 3 years)</li>
+<li>External penetration test before general availability</li>
+</ul>
+
+<h2>Reporting a vulnerability</h2>
+<p>Please do not open a public issue. Email the maintainer with steps to reproduce; we aim to acknowledge within 3 working days.</p>
+
+  <nav class="pager" aria-label="Pagination"><a class="prev" href="deployment.html"><small>Previous</small>Deployment</a><a class="next" href="compliance.html"><small>Next</small>Legal and compliance</a></nav>
+  <div class="feedback">Found something wrong on this page? <a href="https://github.com/your-username/nyayasathi/issues/new?title=Docs:%20security">Open an issue</a> or <a href="https://github.com/your-username/nyayasathi/edit/main/scripts/docs_pages.py">suggest an edit</a>.</div>
+</div></main>
+<aside class="toc" id="toc" aria-label="On this page"><h4>On this page</h4><ul id="toc-list"></ul></aside>
+</div>
+<footer class="site-footer"><div class="inner">
+  <div><strong>NyayaSathi</strong> · AI case analysis for Indian advocates.<br>Not legal advice. Advocates must verify every authority before relying on it.</div>
+  <nav><a href="introduction.html">Introduction</a><a href="demo.html">Demo</a><a href="api.html">API</a><a href="security.html">Security</a><a href="changelog.html">Changelog</a><a href="https://github.com/your-username/nyayasathi">GitHub</a></nav>
+</div></footer>
+<div class="search-dialog" id="search-dialog" hidden role="dialog" aria-modal="true" aria-label="Search">
+  <div class="search-panel"><input id="search-input" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs"><ul class="search-results" id="search-results"></ul></div>
+</div>
+<script src="assets/js/search-index.js?v=2"></script>
+<script src="assets/js/docs.js?v=2" defer></script>
+</body>
+</html>

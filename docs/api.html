@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API reference · NyayaSathi Docs</title>
+<meta name="description" content="NyayaSathi REST API: authentication, CSRF header, errors, rate limits and every endpoint for matters, documents, analyses, chat and export, with examples.">
+<meta property="og:title" content="API reference · NyayaSathi Docs">
+<meta property="og:description" content="NyayaSathi REST API: authentication, CSRF header, errors, rate limits and every endpoint for matters, documents, analyses, chat and export, with examples.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#3949d6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1020'/%3E%3Cpath d='M32 12v38M18 50h28M14 22h36M20 22l-7 14a8 4 0 0 0 14 0zM44 22l-7 14a8 4 0 0 0 14 0z' stroke='%23f5b544' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>(function(){try{var t=localStorage.getItem('ns-docs-theme');}catch(e){}if(!t){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/docs.css?v=2">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-label="Open navigation"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <a class="brand" href="index.html"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><path d="M32 10v40M18 52h28M12 20h40M19 20l-7 15a8 4.5 0 0 0 14 0zM45 20l-7 15a8 4.5 0 0 0 14 0z" stroke="currentColor" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Nyaya<b>Sathi</b></span><span class="tag">Docs</span></a>
+  <nav class="top-links" aria-label="Primary"><a href="index.html" class="">Overview</a><a href="features.html" class="">Product</a><a href="demo.html" class="">Demo</a><a href="api.html" class="active">Developers</a><a href="roadmap.html" class="">Roadmap</a></nav>
+  <div class="header-spacer"></div>
+  <button class="search-btn" id="search-btn" aria-label="Search docs"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search docs</span><kbd>/</kbd></button>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode" title="Toggle dark mode"><svg viewBox="0 0 24 24" width="19" height="19"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round"/></svg></button>
+  <a class="icon-btn gh-link" href="https://github.com/your-username/nyayasathi" aria-label="GitHub repository" title="GitHub"><svg viewBox="0 0 24 24" width="19" height="19"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 3 .8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7 3.6 3.6 0 0 1 .1-2.7s.8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg></a>
+</header>
+
+<div class="shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation"><div class="nav-group"><h4>Get started</h4><a href="introduction.html">Introduction</a><a href="quickstart.html">Quickstart</a></div><div class="nav-group"><h4>Product</h4><a href="features.html">Features</a><a href="demo.html">Interactive demo<span class="nb">Try</span></a><a href="how-it-works.html">How analysis works</a></div><div class="nav-group"><h4>Engineering</h4><a href="architecture.html">Architecture</a><a href="api.html" class="active" aria-current="page">API reference</a><a href="deployment.html">Deployment</a></div><div class="nav-group"><h4>Trust</h4><a href="security.html">Security and privacy</a><a href="compliance.html">Legal and compliance</a></div><div class="nav-group"><h4>Project</h4><a href="roadmap.html">Roadmap</a><a href="faq.html">FAQ</a><a href="changelog.html">Changelog</a></div></aside><div class="scrim" id="scrim" hidden></div>
+<main class="content" id="main"><div class="content-inner">
+  <div class="breadcrumbs"><a href="index.html">Docs</a> › Engineering</div>
+  <h1>API reference</h1>
+  <p class="lede">Every screen in the app is backed by this JSON API. Interactive OpenAPI docs are served by each running instance at /api/docs.</p>
+  <div class="meta-line"><span>Updated 13 Dec 2026</span><span>10 min read</span><span>Applies to v0.1</span></div>
+  
+<h2>Basics</h2>
+<div class="table-wrap"><table><tbody>
+<tr><th>Base URL</th><td><code>https://&lt;your-host&gt;/api</code></td></tr>
+<tr><th>Format</th><td>JSON request and response bodies; uploads use <code>multipart/form-data</code></td></tr>
+<tr><th>Auth</th><td>Session cookie <code>ns_session</code> (HttpOnly JWT, SameSite=Lax) set by register or login</td></tr>
+<tr><th>CSRF</th><td>Every <code>POST</code>, <code>PATCH</code> and <code>DELETE</code> must send <code>X-Requested-With: fetch</code></td></tr>
+<tr><th>OpenAPI</th><td><code>/api/openapi.json</code>, Swagger UI at <code>/api/docs</code></td></tr>
+</tbody></table></div>
+
+<h2>Errors</h2>
+<p>Errors return <code>{"detail": "human-readable message"}</code>. Validation errors return a list of field problems.</p>
+<div class="table-wrap"><table><thead><tr><th>Status</th><th>When</th></tr></thead><tbody><tr><td><code>400</code></td><td>Nothing to analyse yet, or too many files</td></tr><tr><td><code>401</code></td><td>Not logged in or session expired</td></tr><tr><td><code>403</code></td><td>Missing X-Requested-With header</td></tr><tr><td><code>404</code></td><td>Not found, or not yours (same response on purpose)</td></tr><tr><td><code>409</code></td><td>Email already registered</td></tr><tr><td><code>413</code></td><td>File larger than the limit</td></tr><tr><td><code>415</code></td><td>Unsupported file type</td></tr><tr><td><code>422</code></td><td>Invalid request body</td></tr><tr><td><code>429</code></td><td>Rate limit reached</td></tr><tr><td><code>502</code></td><td>AI provider error (message explains)</td></tr></tbody></table></div>
+
+<h2>Rate limits</h2>
+<p>Per process, sliding one-minute window: 10 register or login attempts per IP and email; 6 analyses and 6 chat messages per user.</p>
+
+<h2>Authentication</h2>
+<details class="acc"><summary><span class="method post">POST</span><span class="path">/api/auth/register</span><span class="desc">Create an account</span></summary><div class="acc-body"><p>Creates the user and sets the session cookie.</p>
+<pre><span class="lang">bash</span><code>curl -X POST https://host/api/auth/register \
+  -H "Content-Type: application/json" -H "X-Requested-With: fetch" -c cookies.txt \
+  -d '{"name":"Adv. Priya Sharma","email":"priya@chambers.in","password":"supersecret1","bar_enrolment_no":"TS/1234/2016"}'</code></pre>
+<pre><span class="lang">json · 201</span><code>{"id": 1, "name": "Adv. Priya Sharma", "email": "priya@chambers.in", "bar_enrolment_no": "TS/1234/2016", "state_bar": ""}</code></pre></div></details>
+<details class="acc"><summary><span class="method post">POST</span><span class="path">/api/auth/login</span><span class="desc">Log in</span></summary><div class="acc-body"><pre><span class="lang">json</span><code>{"email": "priya@chambers.in", "password": "supersecret1"}</code></pre><p>Returns the user and sets the cookie. <code>401</code> on wrong credentials.</p></div></details>
+<details class="acc"><summary><span class="method post">POST</span><span class="path">/api/auth/logout</span><span class="desc">Log out</span></summary><div class="acc-body"><p>Clears the cookie. Returns <code>204</code>.</p></div></details>
+<details class="acc"><summary><span class="method get">GET</span><span class="path">/api/auth/me</span><span class="desc">Current user</span></summary><div class="acc-body"><p>Returns the logged-in user or <code>401</code>.</p></div></details>
+
+<h2>Matters</h2>
+<details class="acc"><summary><span class="method get">GET</span><span class="path">/api/matters</span><span class="desc">List my matters</span></summary><div class="acc-body"><p>Newest first.</p><pre><span class="lang">json · 200</span><code>[{"id": 42, "title": "State v. Ramesh Kumar", "side": "defence", "state": "Telangana", "status": "analysed", "updated_at": "2026-12-13T16:40:12Z"}]</code></pre></div></details>
+<details class="acc"><summary><span class="method post">POST</span><span class="path">/api/matters</span><span class="desc">Create a matter</span></summary><div class="acc-body"><table><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>title</code></td><td>string ≤ 200</td><td>Default “Untitled matter”</td></tr>
+<tr><td><code>side</code></td><td><code>defence</code> | <code>complainant</code></td><td>Default <code>defence</code></td></tr>
+<tr><td><code>state</code>, <code>court_level</code></td><td>string</td><td>Optional</td></tr>
+<tr><td><code>offence_date</code></td><td>string <code>YYYY-MM-DD</code></td><td>Drives BNS vs IPC</td></tr>
+<tr><td><code>narrative</code></td><td>string ≤ 100,000</td><td>The story</td></tr></tbody></table><p>Returns the full matter (<code>201</code>).</p></div></details>
+<details class="acc"><summary><span class="method get">GET</span><span class="path">/api/matters/{id}</span><span class="desc">Get a matter</span></summary><div class="acc-body"><p>Returns the matter with <code>documents</code>, <code>latest_analysis</code> and <code>messages</code>.</p></div></details>
+<details class="acc"><summary><span class="method patch">PATCH</span><span class="path">/api/matters/{id}</span><span class="desc">Update fields</span></summary><div class="acc-body"><p>Send only the fields to change. The app autosaves with this endpoint.</p><pre><span class="lang">json</span><code>{"narrative": "Updated story…", "offence_date": "2026-03-10"}</code></pre></div></details>
+<details class="acc"><summary><span class="method delete">DELETE</span><span class="path">/api/matters/{id}</span><span class="desc">Delete a matter</span></summary><div class="acc-body"><p>Deletes the matter, its analyses, messages and stored files. Returns <code>204</code>.</p></div></details>
+
+<h2>Documents</h2>
+<details class="acc"><summary><span class="method post">POST</span><span class="path">/api/matters/{id}/documents</span><span class="desc">Upload files</span></summary><div class="acc-body"><pre><span class="lang">bash</span><code>curl -X POST https://host/api/matters/42/documents -b cookies.txt \
+  -H "X-Requested-With: fetch" \
+  -F "files=@FIR_212_2026.pdf" -F "files=@chat.png"</code></pre>
+<pre><span class="lang">json · 201</span><code>[{"id": 7, "filename": "FIR_212_2026.pdf", "kind": "pdf", "content_type": "application/pdf", "size_bytes": 482113, "has_text": true, "created_at": "…"}]</code></pre></div></details>
+<details class="acc"><summary><span class="method delete">DELETE</span><span class="path">/api/documents/{id}</span><span class="desc">Remove a file</span></summary><div class="acc-body"><p>Returns <code>204</code>.</p></div></details>
+
+<h2>Analyses</h2>
+<details class="acc"><summary><span class="method post">POST</span><span class="path">/api/matters/{id}/analyses</span><span class="desc">Run an analysis</span></summary><div class="acc-body"><p>Synchronous; allow up to about 3 minutes (set client timeouts accordingly). Requires a narrative or at least one document.</p>
+<pre><span class="lang">json · 201</span><code>{
+  "id": 9, "version": 2, "model": "claude-opus-5-5", "prompt_version": "2026-12-13.1",
+  "output": { "case_snapshot": {…}, "applicable_law": [{ "act": "BNS", "section": "318(4)", "_check": {"status": "verified", "verified_sources": ["https://…"]} }], … },
+  "sources": [{"url": "https://indiacode.nic.in/…", "title": "…", "page_age": null}],
+  "verification": {"counts": {"verified": 3, "unverified": 1, "no_source": 0}, "verified_ratio": 0.75, "warnings": [], "retrieved_source_count": 11},
+  "is_demo": false, "input_tokens": 48211, "output_tokens": 6120, "duration_ms": 94211
+}</code></pre></div></details>
+<details class="acc"><summary><span class="method get">GET</span><span class="path">/api/matters/{id}/analyses</span><span class="desc">List versions</span></summary><div class="acc-body"><p>All analysis versions for the matter, oldest first.</p></div></details>
+
+<h2>Chat and export</h2>
+<details class="acc"><summary><span class="method post">POST</span><span class="path">/api/matters/{id}/chat</span><span class="desc">Ask a follow-up</span></summary><div class="acc-body"><pre><span class="lang">json</span><code>{"question": "Draft grounds for anticipatory bail."}</code></pre><p>Returns the saved question and answer: <code>[{role: "user", …}, {role: "assistant", content: "markdown…", sources: [{url, title, cited_text}], model}]</code>.</p></div></details>
+<details class="acc"><summary><span class="method get">GET</span><span class="path">/api/matters/{id}/export.md</span><span class="desc">Download the brief</span></summary><div class="acc-body"><p>Markdown file of the latest analysis, with verification warnings and sources. <code>404</code> if no analysis yet.</p></div></details>
+
+<h2>Health</h2>
+<details class="acc"><summary><span class="method get">GET</span><span class="path">/healthz</span><span class="desc">Liveness check</span></summary><div class="acc-body"><pre><span class="lang">json</span><code>{"status": "ok", "demo_mode": false, "analysis_model": "claude-opus-5-5"}</code></pre></div></details>
+
+  <nav class="pager" aria-label="Pagination"><a class="prev" href="architecture.html"><small>Previous</small>Architecture</a><a class="next" href="deployment.html"><small>Next</small>Deployment</a></nav>
+  <div class="feedback">Found something wrong on this page? <a href="https://github.com/your-username/nyayasathi/issues/new?title=Docs:%20api">Open an issue</a> or <a href="https://github.com/your-username/nyayasathi/edit/main/scripts/docs_pages.py">suggest an edit</a>.</div>
+</div></main>
+<aside class="toc" id="toc" aria-label="On this page"><h4>On this page</h4><ul id="toc-list"></ul></aside>
+</div>
+<footer class="site-footer"><div class="inner">
+  <div><strong>NyayaSathi</strong> · AI case analysis for Indian advocates.<br>Not legal advice. Advocates must verify every authority before relying on it.</div>
+  <nav><a href="introduction.html">Introduction</a><a href="demo.html">Demo</a><a href="api.html">API</a><a href="security.html">Security</a><a href="changelog.html">Changelog</a><a href="https://github.com/your-username/nyayasathi">GitHub</a></nav>
+</div></footer>
+<div class="search-dialog" id="search-dialog" hidden role="dialog" aria-modal="true" aria-label="Search">
+  <div class="search-panel"><input id="search-input" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs"><ul class="search-results" id="search-results"></ul></div>
+</div>
+<script src="assets/js/search-index.js?v=2"></script>
+<script src="assets/js/docs.js?v=2" defer></script>
+</body>
+</html>

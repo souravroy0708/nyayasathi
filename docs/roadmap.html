@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roadmap · NyayaSathi Docs</title>
+<meta name="description" content="NyayaSathi roadmap from v0.1 to v1.0: phases, quality gates and the next features, from fact-sheet confirmation to an own law corpus and civil matters.">
+<meta property="og:title" content="Roadmap · NyayaSathi Docs">
+<meta property="og:description" content="NyayaSathi roadmap from v0.1 to v1.0: phases, quality gates and the next features, from fact-sheet confirmation to an own law corpus and civil matters.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#3949d6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1020'/%3E%3Cpath d='M32 12v38M18 50h28M14 22h36M20 22l-7 14a8 4 0 0 0 14 0zM44 22l-7 14a8 4 0 0 0 14 0z' stroke='%23f5b544' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>(function(){try{var t=localStorage.getItem('ns-docs-theme');}catch(e){}if(!t){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/docs.css?v=2">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-label="Open navigation"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <a class="brand" href="index.html"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><path d="M32 10v40M18 52h28M12 20h40M19 20l-7 15a8 4.5 0 0 0 14 0zM45 20l-7 15a8 4.5 0 0 0 14 0z" stroke="currentColor" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Nyaya<b>Sathi</b></span><span class="tag">Docs</span></a>
+  <nav class="top-links" aria-label="Primary"><a href="index.html" class="">Overview</a><a href="features.html" class="">Product</a><a href="demo.html" class="">Demo</a><a href="api.html" class="">Developers</a><a href="roadmap.html" class="active">Roadmap</a></nav>
+  <div class="header-spacer"></div>
+  <button class="search-btn" id="search-btn" aria-label="Search docs"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search docs</span><kbd>/</kbd></button>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode" title="Toggle dark mode"><svg viewBox="0 0 24 24" width="19" height="19"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round"/></svg></button>
+  <a class="icon-btn gh-link" href="https://github.com/your-username/nyayasathi" aria-label="GitHub repository" title="GitHub"><svg viewBox="0 0 24 24" width="19" height="19"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 3 .8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7 3.6 3.6 0 0 1 .1-2.7s.8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg></a>
+</header>
+
+<div class="shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation"><div class="nav-group"><h4>Get started</h4><a href="introduction.html">Introduction</a><a href="quickstart.html">Quickstart</a></div><div class="nav-group"><h4>Product</h4><a href="features.html">Features</a><a href="demo.html">Interactive demo<span class="nb">Try</span></a><a href="how-it-works.html">How analysis works</a></div><div class="nav-group"><h4>Engineering</h4><a href="architecture.html">Architecture</a><a href="api.html">API reference</a><a href="deployment.html">Deployment</a></div><div class="nav-group"><h4>Trust</h4><a href="security.html">Security and privacy</a><a href="compliance.html">Legal and compliance</a></div><div class="nav-group"><h4>Project</h4><a href="roadmap.html" class="active" aria-current="page">Roadmap</a><a href="faq.html">FAQ</a><a href="changelog.html">Changelog</a></div></aside><div class="scrim" id="scrim" hidden></div>
+<main class="content" id="main"><div class="content-inner">
+  <div class="breadcrumbs"><a href="index.html">Docs</a> › Project</div>
+  <h1>Roadmap</h1>
+  <p class="lede">Ship a narrow, trusted product to criminal-side advocates first, and widen only when each quality gate is met.</p>
+  <div class="meta-line"><span>Updated 13 Dec 2026</span><span>4 min read</span><span>Applies to v0.1</span></div>
+  
+<div class="diagram" role="img" aria-label="Roadmap: four phases with quality gates">
+<svg viewBox="0 0 760 250">
+<text x="20" y="28" font-size="15" font-weight="600">Each phase starts only when the gate before it is passed</text>
+<g font-size="12.5">
+<rect class="box acc" x="20" y="48" width="172" height="130" rx="10"/><text x="32" y="72" font-weight="600" font-size="13.5">v0.1 Foundations</text><text class="q" x="32" y="90">Now · Dec 2026</text><text x="32" y="116">FastAPI + SQLite app</text><text x="32" y="134">Claude analysis + gate</text><text x="32" y="152">Docs + demo site</text>
+<rect class="box" x="200" y="48" width="172" height="130" rx="10"/><text x="212" y="72" font-weight="600" font-size="13.5">v0.2 Pilot</text><text class="q" x="212" y="90">Months 1 to 3</text><text x="212" y="116">Fact-sheet confirm</text><text x="212" y="134">Streaming progress</text><text x="212" y="152">10 design partners</text>
+<rect class="box" x="380" y="48" width="172" height="130" rx="10"/><text x="392" y="72" font-weight="600" font-size="13.5">v0.3 Firms</text><text class="q" x="392" y="90">Months 3 to 6</text><text x="392" y="116">Own law corpus</text><text x="392" y="134">DOCX drafts</text><text x="392" y="152">PostgreSQL, teams</text>
+<rect class="box" x="560" y="48" width="180" height="130" rx="10"/><text x="572" y="72" font-weight="600" font-size="13.5">v1.0 General use</text><text class="q" x="572" y="90">Months 6 to 12</text><text x="572" y="116">Civil matters</text><text x="572" y="134">eCourts tracking</text><text x="572" y="152">Regional languages</text>
+</g>
+<path class="ln" d="M20 206H740"/>
+<g font-size="11.5" text-anchor="middle"><path class="box" d="M196 197l9 9-9 9-9-9z"/><text x="196" y="236">Gold set: 95% section accuracy</text>
+<path class="box" d="M376 197l9 9-9 9-9-9z"/><text x="376" y="236">70% briefs accepted</text>
+<path class="box acc" d="M556 197l9 9-9 9-9-9z"/><text x="556" y="236">Legal opinion + DPDP review</text></g>
+</svg></div>
+<p>Missing a gate means more quality work, not a later launch of a weaker product.</p>
+
+<h2>Next up (v0.2)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Item</th><th>Why</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>Fact-sheet confirmation before analysis</td><td>The advocate fixes extracted facts first; the biggest quality lever</td><td><span class="badge info">Next</span></td></tr>
+<tr><td>Background jobs with streamed progress</td><td>No more 3-minute open requests</td><td><span class="badge info">Next</span></td></tr>
+<tr><td>Clarifying-questions loop</td><td>Answer the model's questions, then re-run only affected blocks</td><td><span class="badge info">Next</span></td></tr>
+<tr><td>Evaluation gold set</td><td>300 anonymised matters with advocate-written answer keys</td><td><span class="badge gold">In design</span></td></tr>
+<tr><td>Bar enrolment verification and MFA</td><td>Keep the product advocate-only and secure</td><td><span class="badge gold">In design</span></td></tr>
+</tbody></table></div>
+
+<h2>Later</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Item</th><th>Phase</th></tr></thead>
+<tbody>
+<tr><td>Versioned BNS/BNSS/BSA corpus from India Code and gazettes, with state amendments</td><td>v0.3</td></tr>
+<tr><td>DOCX briefs; bail application and quashing petition drafts</td><td>v0.3</td></tr>
+<tr><td>PostgreSQL, organisations, shared matters, audit log</td><td>v0.3</td></tr>
+<tr><td>Civil matters and cheque-bounce (NI Act s.138)</td><td>v1.0</td></tr>
+<tr><td>eCourts case status by CNR and hearing reminders</td><td>v1.0</td></tr>
+<tr><td>Client explainer in regional languages</td><td>v1.0</td></tr>
+</tbody></table></div>
+
+<h2>Success metrics</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Metric</th><th>Target</th></tr></thead>
+<tbody>
+<tr><td>Briefs accepted with minor or no edits</td><td>70% by month 6</td></tr>
+<tr><td>Citations that resolve to a retrieved source</td><td>100% of shown “verified”; 98% faithful on audit</td></tr>
+<tr><td>Section mapping vs expert panel</td><td>95% precision, 90% recall</td></tr>
+<tr><td>Time to first analysis</td><td>p95 under 3 minutes</td></tr>
+</tbody></table></div>
+
+  <nav class="pager" aria-label="Pagination"><a class="prev" href="compliance.html"><small>Previous</small>Legal and compliance</a><a class="next" href="faq.html"><small>Next</small>FAQ</a></nav>
+  <div class="feedback">Found something wrong on this page? <a href="https://github.com/your-username/nyayasathi/issues/new?title=Docs:%20roadmap">Open an issue</a> or <a href="https://github.com/your-username/nyayasathi/edit/main/scripts/docs_pages.py">suggest an edit</a>.</div>
+</div></main>
+<aside class="toc" id="toc" aria-label="On this page"><h4>On this page</h4><ul id="toc-list"></ul></aside>
+</div>
+<footer class="site-footer"><div class="inner">
+  <div><strong>NyayaSathi</strong> · AI case analysis for Indian advocates.<br>Not legal advice. Advocates must verify every authority before relying on it.</div>
+  <nav><a href="introduction.html">Introduction</a><a href="demo.html">Demo</a><a href="api.html">API</a><a href="security.html">Security</a><a href="changelog.html">Changelog</a><a href="https://github.com/your-username/nyayasathi">GitHub</a></nav>
+</div></footer>
+<div class="search-dialog" id="search-dialog" hidden role="dialog" aria-modal="true" aria-label="Search">
+  <div class="search-panel"><input id="search-input" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs"><ul class="search-results" id="search-results"></ul></div>
+</div>
+<script src="assets/js/search-index.js?v=2"></script>
+<script src="assets/js/docs.js?v=2" defer></script>
+</body>
+</html>

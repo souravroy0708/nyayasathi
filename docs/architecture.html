@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture · NyayaSathi Docs</title>
+<meta name="description" content="NyayaSathi system design: FastAPI modular monolith, SQLite, services layer, Claude integration, data model, project layout, design decisions and scaling path.">
+<meta property="og:title" content="Architecture · NyayaSathi Docs">
+<meta property="og:description" content="NyayaSathi system design: FastAPI modular monolith, SQLite, services layer, Claude integration, data model, project layout, design decisions and scaling path.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#3949d6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1020'/%3E%3Cpath d='M32 12v38M18 50h28M14 22h36M20 22l-7 14a8 4 0 0 0 14 0zM44 22l-7 14a8 4 0 0 0 14 0z' stroke='%23f5b544' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>(function(){try{var t=localStorage.getItem('ns-docs-theme');}catch(e){}if(!t){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/docs.css?v=2">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-label="Open navigation"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <a class="brand" href="index.html"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><path d="M32 10v40M18 52h28M12 20h40M19 20l-7 15a8 4.5 0 0 0 14 0zM45 20l-7 15a8 4.5 0 0 0 14 0z" stroke="currentColor" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Nyaya<b>Sathi</b></span><span class="tag">Docs</span></a>
+  <nav class="top-links" aria-label="Primary"><a href="index.html" class="">Overview</a><a href="features.html" class="">Product</a><a href="demo.html" class="">Demo</a><a href="api.html" class="active">Developers</a><a href="roadmap.html" class="">Roadmap</a></nav>
+  <div class="header-spacer"></div>
+  <button class="search-btn" id="search-btn" aria-label="Search docs"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search docs</span><kbd>/</kbd></button>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode" title="Toggle dark mode"><svg viewBox="0 0 24 24" width="19" height="19"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round"/></svg></button>
+  <a class="icon-btn gh-link" href="https://github.com/your-username/nyayasathi" aria-label="GitHub repository" title="GitHub"><svg viewBox="0 0 24 24" width="19" height="19"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 3 .8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7 3.6 3.6 0 0 1 .1-2.7s.8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg></a>
+</header>
+
+<div class="shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation"><div class="nav-group"><h4>Get started</h4><a href="introduction.html">Introduction</a><a href="quickstart.html">Quickstart</a></div><div class="nav-group"><h4>Product</h4><a href="features.html">Features</a><a href="demo.html">Interactive demo<span class="nb">Try</span></a><a href="how-it-works.html">How analysis works</a></div><div class="nav-group"><h4>Engineering</h4><a href="architecture.html" class="active" aria-current="page">Architecture</a><a href="api.html">API reference</a><a href="deployment.html">Deployment</a></div><div class="nav-group"><h4>Trust</h4><a href="security.html">Security and privacy</a><a href="compliance.html">Legal and compliance</a></div><div class="nav-group"><h4>Project</h4><a href="roadmap.html">Roadmap</a><a href="faq.html">FAQ</a><a href="changelog.html">Changelog</a></div></aside><div class="scrim" id="scrim" hidden></div>
+<main class="content" id="main"><div class="content-inner">
+  <div class="breadcrumbs"><a href="index.html">Docs</a> › Engineering</div>
+  <h1>Architecture</h1>
+  <p class="lede">v0.1 is a modular monolith: one FastAPI process serving pages and a JSON API, one SQLite file, and Claude as the only external dependency. Modules are split so each can move to its own service later.</p>
+  <div class="meta-line"><span>Updated 13 Dec 2026</span><span>8 min read</span><span>Applies to v0.1</span></div>
+  
+<div class="diagram" role="img" aria-label="Architecture layers: browser, FastAPI app, services, storage, Anthropic API">
+<svg viewBox="0 0 760 360">
+<defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<text x="20" y="28" font-size="15" font-weight="600">One FastAPI process, one SQLite file, one AI provider</text>
+<g font-size="13">
+<rect class="box" x="20" y="48" width="720" height="56" rx="10"/><text x="36" y="81" font-weight="600">Browser</text>
+<text class="q" x="170" y="81" font-size="12">Jinja pages · app.js (type, Web Speech dictation, paste, drag-drop) · cookie session</text>
+<rect class="box" x="20" y="128" width="720" height="70" rx="10"/><text x="36" y="158" font-weight="600">FastAPI app</text>
+<text class="q" x="170" y="152" font-size="12">routers/auth.py · routers/matters.py · routers/pages.py</text>
+<text class="q" x="170" y="172" font-size="12">security.py: PBKDF2, JWT cookie, CSRF header, rate limits · security headers middleware</text>
+<rect class="box acc" x="20" y="222" width="460" height="70" rx="10"/><text x="36" y="252" font-weight="600">Services</text>
+<text class="q" x="130" y="252" font-size="12">analysis.py · llm.py · prompts.py · verifier.py</text>
+<text class="q" x="130" y="272" font-size="12">documents.py · export.py · demo.py</text>
+<rect class="box" x="500" y="222" width="240" height="70" rx="10"/><text x="516" y="252" font-weight="600">Anthropic API</text>
+<text class="q" x="516" y="272" font-size="12">Claude + web_search tool</text>
+<rect class="box" x="20" y="300" width="460" height="44" rx="10"/><text x="36" y="327" font-weight="600">Storage</text>
+<text class="q" x="130" y="327" font-size="12">data/nyayasathi.db (SQLite) · data/uploads/&lt;user&gt;/&lt;matter&gt;/</text>
+</g>
+<g class="ln"><path d="M380 104V126" marker-end="url(#ah2)"/><path d="M250 198V220" marker-end="url(#ah2)"/><path d="M480 257H498" marker-end="url(#ah2)"/></g>
+</svg></div>
+
+<h2>Components</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Module</th><th>Responsibility</th></tr></thead>
+<tbody>
+<tr><td><code>app/main.py</code></td><td>App factory, lifespan (DB init), security headers, error handler, static files, routers</td></tr>
+<tr><td><code>app/config.py</code></td><td>Typed settings from environment or <code>.env</code> (pydantic-settings); demo mode when no key</td></tr>
+<tr><td><code>app/security.py</code></td><td>PBKDF2-SHA256 hashing, JWT cookie sessions, CSRF header check, in-memory rate limiter</td></tr>
+<tr><td><code>routers/auth.py</code></td><td>Register, login, logout, current user</td></tr>
+<tr><td><code>routers/matters.py</code></td><td>Matters CRUD, uploads, analysis, chat, export, with ownership checks</td></tr>
+<tr><td><code>routers/pages.py</code></td><td>Landing, login, register and workspace pages</td></tr>
+<tr><td><code>services/analysis.py</code></td><td>Builds model input, calls the LLM, parses, verifies, returns an <code>Analysis</code></td></tr>
+<tr><td><code>services/llm.py</code></td><td>Anthropic client, web search tool, <code>pause_turn</code> loop, source collection, JSON parse and repair</td></tr>
+<tr><td><code>services/prompts.py</code></td><td>Versioned system prompts and the JSON schema</td></tr>
+<tr><td><code>services/verifier.py</code></td><td>Citation gate and law-era check</td></tr>
+<tr><td><code>services/documents.py</code></td><td>Upload validation by file signature, storage, text extraction, model content blocks</td></tr>
+<tr><td><code>services/export.py</code></td><td>Markdown case brief</td></tr>
+</tbody></table></div>
+
+<h2>Request lifecycle: running an analysis</h2>
+<ol class="steps">
+<li><h3>Browser</h3><p><code>POST /api/matters/42/analyses</code> with the session cookie and <code>X-Requested-With: fetch</code>.</p></li>
+<li><h3>Guards</h3><p>CSRF header check, session decode, per-user rate limit, and ownership of matter 42.</p></li>
+<li><h3>Service</h3><p><code>run_analysis()</code> builds content blocks and calls Claude. FastAPI runs this sync handler in its thread pool, so other requests stay responsive.</p></li>
+<li><h3>Verify and persist</h3><p>The verifier annotates the output; a new <code>Analysis</code> row is committed and the matter is marked analysed.</p></li>
+<li><h3>Render</h3><p>The browser receives the analysis JSON and renders the tabs; no page reload.</p></li>
+</ol>
+
+<h2>Data model</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Table</th><th>Key columns</th></tr></thead>
+<tbody>
+<tr><td><code>users</code></td><td>id, name, email (unique), password_hash, bar_enrolment_no, state_bar, created_at</td></tr>
+<tr><td><code>matters</code></td><td>id, owner_id → users, title, state, court_level, side, offence_date, narrative, status, created_at, updated_at</td></tr>
+<tr><td><code>documents</code></td><td>id, matter_id → matters, filename, content_type, kind, size_bytes, sha256, storage_path, extracted_text</td></tr>
+<tr><td><code>analyses</code></td><td>id, matter_id, version, model, prompt_version, input_snapshot, output (JSON), sources (JSON), verification (JSON), is_demo, input_tokens, output_tokens, duration_ms</td></tr>
+<tr><td><code>messages</code></td><td>id, matter_id, role, content, sources (JSON), model, created_at</td></tr>
+</tbody></table></div>
+<p>Foreign keys cascade on delete, so deleting a matter removes its documents, analyses and messages; the files on disk are deleted too. SQLite runs in WAL mode with foreign keys enforced.</p>
+
+<h2>Project layout</h2>
+<pre><span class="lang">text</span><code>nyayasathi/
+├── app/
+│   ├── main.py  config.py  database.py  models.py  schemas.py  security.py
+│   ├── routers/    auth.py  matters.py  pages.py
+│   ├── services/   analysis.py  llm.py  prompts.py  verifier.py  documents.py  export.py  demo.py
+│   ├── templates/  base.html  landing.html  auth.html  app.html
+│   └── static/     css/app.css  js/app.js  js/auth.js
+├── docs/           this documentation site (GitHub Pages)
+├── scripts/        build_docs.py  docs_pages.py
+├── tests/          test_app.py  test_llm_parsing.py
+├── Dockerfile  render.yaml  requirements.txt  .env.example</code></pre>
+
+<h2>Design decisions</h2>
+<details class="acc"><summary>Why SQLite?</summary><div class="acc-body"><p>Zero setup, one file, easy backup, and ample for a single server in a pilot. Everything goes through SQLAlchemy, so moving to PostgreSQL is a <code>DATABASE_URL</code> change plus a migration tool. Move before running more than one instance.</p></div></details>
+<details class="acc"><summary>Why a synchronous analysis request?</summary><div class="acc-body"><p>Simplest reliable path for v0.1: no queue, no worker, no polling state. The trade-off is a 1 to 3 minute open request. v0.2 moves analysis to a background job with streamed progress.</p></div></details>
+<details class="acc"><summary>Why server-rendered pages and vanilla JS?</summary><div class="acc-body"><p>No build step, fast first load, easy to host anywhere, and nothing for a small team to maintain. The JSON API is complete, so a React or mobile client can be added without backend changes.</p></div></details>
+<details class="acc"><summary>Why live web search instead of our own law corpus?</summary><div class="acc-body"><p>It gives current law on day one without building parsers for India Code and gazettes. The cost is less control and per-request latency. The roadmap adds a versioned, point-in-time corpus as the primary source with web search as backup.</p></div></details>
+<details class="acc"><summary>Why Claude, and can it be swapped?</summary><div class="acc-body"><p>Strong long-document reading (including scanned PDFs), reliable structured output, and a built-in web search tool with citations. All model calls go through <code>services/llm.py</code>, so another provider can be added behind the same <code>run()</code> function.</p></div></details>
+
+<h2>Scaling path</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Trigger</th><th>Change</th></tr></thead>
+<tbody>
+<tr><td>More than one app instance</td><td>PostgreSQL; S3-compatible storage for uploads; Redis for rate limits</td></tr>
+<tr><td>Long analyses tying up workers</td><td>Background jobs (Celery or Temporal) with server-sent progress</td></tr>
+<tr><td>Cost or latency of research</td><td>Own law corpus with hybrid search; web search only for gaps</td></tr>
+<tr><td>Firms and teams</td><td>Organisations, roles, shared matters, audit log</td></tr>
+</tbody></table></div>
+
+  <nav class="pager" aria-label="Pagination"><a class="prev" href="how-it-works.html"><small>Previous</small>How analysis works</a><a class="next" href="api.html"><small>Next</small>API reference</a></nav>
+  <div class="feedback">Found something wrong on this page? <a href="https://github.com/your-username/nyayasathi/issues/new?title=Docs:%20architecture">Open an issue</a> or <a href="https://github.com/your-username/nyayasathi/edit/main/scripts/docs_pages.py">suggest an edit</a>.</div>
+</div></main>
+<aside class="toc" id="toc" aria-label="On this page"><h4>On this page</h4><ul id="toc-list"></ul></aside>
+</div>
+<footer class="site-footer"><div class="inner">
+  <div><strong>NyayaSathi</strong> · AI case analysis for Indian advocates.<br>Not legal advice. Advocates must verify every authority before relying on it.</div>
+  <nav><a href="introduction.html">Introduction</a><a href="demo.html">Demo</a><a href="api.html">API</a><a href="security.html">Security</a><a href="changelog.html">Changelog</a><a href="https://github.com/your-username/nyayasathi">GitHub</a></nav>
+</div></footer>
+<div class="search-dialog" id="search-dialog" hidden role="dialog" aria-modal="true" aria-label="Search">
+  <div class="search-panel"><input id="search-input" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs"><ul class="search-results" id="search-results"></ul></div>
+</div>
+<script src="assets/js/search-index.js?v=2"></script>
+<script src="assets/js/docs.js?v=2" defer></script>
+</body>
+</html>

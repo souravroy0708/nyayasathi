@@ -1,0 +1,25 @@
+# One-click deploy on Render (https://render.com): New > Blueprint > pick this repo.
+services:
+  - type: web
+    name: nyayasathi
+    runtime: docker
+    plan: starter            # a paid plan is needed for the persistent disk below
+    region: singapore        # closest Render region to India
+    healthCheckPath: /healthz
+    disk:
+      name: data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false          # set it in the Render dashboard
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ENVIRONMENT
+        value: production
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: DATABASE_URL
+        value: sqlite:////var/data/nyayasathi.db
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
