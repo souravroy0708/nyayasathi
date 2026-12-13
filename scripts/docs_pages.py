@@ -4,7 +4,7 @@ Change REPO_URL to your GitHub repository, then run:  python scripts/build_docs.
 """
 
 SITE_NAME = "NyayaSathi"
-REPO_URL = "https://github.com/your-username/nyayasathi"
+REPO_URL = "https://github.com/souravroy0708/nyayasathi"
 
 I_NOTE = '<svg class="ci" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
 I_WARN = '<svg class="ci" viewBox="0 0 24 24"><path d="M12 3l10 18H2z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M12 10v5M12 18v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
