@@ -51,7 +51,7 @@ Open http://localhost:8000, create an account, start a matter.
 - **No API key?** The app runs in **demo mode** and returns a clearly-labelled fixed sample, so you can click through the whole UI.
 - **API docs:** http://localhost:8000/api/docs (Swagger UI).
 
-Free option: get a Gemini key at https://aistudio.google.com/apikey and set `GEMINI_API_KEY`. Paid option: an Anthropic key from https://console.anthropic.com/. On Gemini's free tier Google may use prompts to improve its products, so use test data only.
+Free option: get a Gemini key at https://aistudio.google.com/apikey and set `GEMINI_API_KEY`. Paid option: an Anthropic key from https://console.anthropic.com/. On Gemini's free tier Google may use prompts to improve its products, so use test data only. Optional free backup: a Groq key from https://console.groq.com/keys (no card) as `GROQ_API_KEY`; when Gemini hits its limit, `openai/gpt-oss-120b` on Groq answers instead (no web search, clearly labelled).
 
 ## Tests
 
@@ -104,9 +104,13 @@ All settings are environment variables (see `.env.example`):
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `AI_PROVIDER` | `auto` | `auto`, `gemini` or `anthropic`. Auto uses Anthropic if its key is set, else Gemini |
+| `AI_PROVIDER` | `auto` | `auto`, `gemini`, `groq` or `anthropic`. Auto uses Anthropic if its key is set, else Gemini, else Groq |
 | `GEMINI_API_KEY` | empty | Free-tier key from Google AI Studio |
 | `GEMINI_MODEL` / `GEMINI_CHAT_MODEL` | `gemini-flash-latest` | Gemini models for analysis and chat |
+| `GROQ_API_KEY` | empty | Free Groq key; automatic backup when the main provider is rate-limited or down |
+| `GROQ_MODEL` / `GROQ_CHAT_MODEL` | `openai/gpt-oss-120b` | Groq models |
+| `GROQ_TOKENS_PER_MINUTE` | `8000` | Groq plan limit; backup requests are sized to fit |
+| `AI_FALLBACK_ENABLED` | `true` | Turn the automatic backup off |
 | `ANTHROPIC_API_KEY` | empty | Claude key. No key for either provider = demo mode |
 | `ANALYSIS_MODEL` | `claude-opus-5-5` | Model for the full analysis |
 | `CHAT_MODEL` | `claude-sonnet-5-5` | Model for follow-up chat and JSON repair |
@@ -136,7 +140,7 @@ app/
     pages.py            /, /login, /register, /app
   services/
     prompts.py          Versioned system prompts and the output JSON schema
-    llm.py              Claude and Gemini clients behind one run(): search, attachments, JSON parsing
+    llm.py              Claude, Gemini and Groq clients behind one run(): fallback, search, attachments, JSON
     analysis.py         Orchestrates analysis and chat
     documents.py        Upload validation, text extraction, Claude content blocks
     verifier.py         Citation gate and law-era checks

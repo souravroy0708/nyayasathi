@@ -55,7 +55,10 @@ if [ ! -f "$ENV_FILE" ]; then
   read -rs GEMINI_KEY || GEMINI_KEY=""
   echo
   API_KEY=""
-  if [ -z "$GEMINI_KEY" ]; then
+  printf 'Groq API key, free backup when Gemini hits its limit (https://console.groq.com/keys; Enter to skip): '
+  read -rs GROQ_KEY || GROQ_KEY=""
+  echo
+  if [ -z "$GEMINI_KEY" ] && [ -z "$GROQ_KEY" ]; then
     printf 'Anthropic API key (leave empty for demo mode): '
     read -rs API_KEY || API_KEY=""
     echo
@@ -65,6 +68,9 @@ AI_PROVIDER=auto
 GEMINI_API_KEY=${GEMINI_KEY}
 GEMINI_MODEL=gemini-flash-latest
 GEMINI_CHAT_MODEL=gemini-flash-latest
+GROQ_API_KEY=${GROQ_KEY}
+GROQ_MODEL=openai/gpt-oss-120b
+AI_FALLBACK_ENABLED=true
 ANTHROPIC_API_KEY=${API_KEY}
 ANALYSIS_MODEL=claude-opus-5-5
 CHAT_MODEL=claude-sonnet-5-5

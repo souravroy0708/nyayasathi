@@ -37,6 +37,15 @@
   <p class="lede">Notable changes to NyayaSathi, newest first.</p>
   <div class="meta-line"><span>Updated 13 Dec 2026</span><span>2 min read</span><span>Applies to v0.1</span></div>
   
+<h2 id="v0-1-6">v0.1.6 · 14 December 2026</h2>
+<p><span class="badge info">AI</span></p>
+<ul>
+<li>Free backup AI: with <code>GROQ_API_KEY</code> set, <code>openai/gpt-oss-120b</code> on Groq answers automatically when Gemini or Claude hits its limit or is down</li>
+<li>Backup requests are sized to Groq's free 8,000 tokens a minute; PDFs are sent as extracted text; images are listed as not read</li>
+<li>Analyses made by the backup carry a clear warning; <code>/healthz</code> shows the fallback provider</li>
+<li>Groq can also be the only provider (<code>AI_PROVIDER=groq</code>); new <code>set_key.sh</code> adds a key to an existing <code>.env</code></li>
+</ul>
+
 <h2 id="v0-1-5">v0.1.5 · 14 December 2026</h2>
 <p><span class="badge info">Design</span></p>
 <ul>

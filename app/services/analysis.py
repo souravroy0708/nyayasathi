@@ -36,7 +36,7 @@ def execute(matter: Matter, analysis: Analysis) -> None:
         time.sleep(1.2)  # let the UI show its progress state
         output = copy.deepcopy(DEMO_ANALYSIS)
         verification = verify(output, [], matter.offence_date)
-        verification["warnings"].insert(0, "DEMO MODE: no AI key is set (ANTHROPIC_API_KEY or GEMINI_API_KEY). This is a fixed sample, not an analysis of your matter.")
+        verification["warnings"].insert(0, "DEMO MODE: no AI key is set (GEMINI_API_KEY, GROQ_API_KEY or ANTHROPIC_API_KEY). This is a fixed sample, not an analysis of your matter.")
         analysis.model, analysis.output, analysis.sources = "demo", output, []
         analysis.verification, analysis.is_demo = verification, True
         return
@@ -74,7 +74,17 @@ def execute(matter: Matter, analysis: Analysis) -> None:
     analysis.output = output
     analysis.sources = result.sources
     verification = verify(output, result.sources, matter.offence_date)
-    if result.search_unavailable:
+    if result.provider == "groq":
+        why = "hit its free-tier limit" if result.fallback_reason == "limit" else "was unavailable"
+        lead = (f"BACKUP AI: {result.fallback_from.capitalize()} {why}, so this analysis was made by {result.model} "
+                "on Groq. " if result.fallback_from else f"This analysis was made by {result.model} on Groq. ")
+        verification["warnings"].insert(0, lead + "It has no live web research and a smaller budget, so it is shorter "
+                                        "and no authority is checked against a source. Verify everything, or run it "
+                                        "again later for a full researched analysis.")
+        if result.skipped_files:
+            verification["warnings"].insert(1, "Not read by the backup AI (images and scanned PDFs): "
+                                            + ", ".join(result.skipped_files) + ".")
+    elif result.search_unavailable:
         verification["warnings"].insert(0, "Live web research was not available on your AI plan for this run, so no "
                                            "authority could be checked against a source. Verify everything manually.")
     elif result.provider == "gemini":

@@ -14,13 +14,13 @@ Total time: about 20 minutes.
 
 - A **GitHub** account.
 - A **PythonAnywhere** account (pythonanywhere.com, or eu.pythonanywhere.com for the EU server).
-- An AI key. **Free:** a Gemini key from https://aistudio.google.com/apikey (sign in with Google → **Create API key**). **Paid:** an Anthropic key from https://console.anthropic.com/. With neither, the app runs in demo mode.
+- An AI key. **Free:** a Gemini key from https://aistudio.google.com/apikey (sign in with Google → **Create API key**). **Paid:** an Anthropic key from https://console.anthropic.com/. **Free backup (optional):** a Groq key from https://console.groq.com/keys (email sign-up, no card). It answers automatically when Gemini hits its free limit. With no key at all, the app runs in demo mode.
 
 Things to know about PythonAnywhere:
 
 1. **FastAPI runs on PythonAnywhere's ASGI hosting, which is in beta.** It is set up from a Bash console with the `pa` tool, not from the Web tab, and it may not show on the Web tab. PythonAnywhere says the commands may still change.
 2. **Long requests are cut off.** That is why analyses run as **background jobs** that the browser polls (already built in; `ANALYSIS_BACKGROUND=true`).
-3. **Free accounts can only reach allow-listed sites.** Both `api.anthropic.com` and Google's `*.googleapis.com` (used by Gemini) are on the allow-list. Web search runs on the AI provider's side, so no other sites are needed.
+3. **Free accounts can only reach allow-listed sites.** `api.anthropic.com`, Google's `*.googleapis.com` (used by Gemini) and `api.groq.com` (the free backup) are all on the allow-list. Web search runs on the AI provider's side, so no other sites are needed.
 4. **Disk space is limited** (512 MB on the free plan). Uploaded PDFs and images count towards it.
 
 ---
@@ -138,6 +138,15 @@ bash deploy/pythonanywhere/update.sh            # add your domain for the EU ser
 
 `update.sh` pulls the code, updates dependencies, checks the app starts (this also adds any new database columns), and reloads the site.
 
+### Adding or changing a key
+
+```bash
+cd ~/nyayasathi
+bash deploy/pythonanywhere/set_key.sh GROQ_API_KEY     # or GEMINI_API_KEY, ANTHROPIC_API_KEY
+```
+
+It asks for the value with hidden input, saves it in `.env` (replacing any old value) and reloads the site. Then open `/healthz`: with Gemini and Groq both set it shows `"provider":"gemini","fallback":"groq"`.
+
 ---
 
 ## Daily backups (recommended)
@@ -179,7 +188,8 @@ Logs (Files tab, or `tail -f` in a console):
 | `No PythonAnywhere API token found` | Create the token (Account → API Token), then open a **new** Bash console. |
 | `pa website create` says ASGI sites aren't available for your account | ASGI hosting is in beta. Use **Send feedback** on PythonAnywhere to ask for access, or upgrade your plan. |
 | `/healthz` shows `"demo_mode": true` | Put a key in `~/nyayasathi/.env` (`GEMINI_API_KEY=...` or `ANTHROPIC_API_KEY=...`), then `pa website reload`. |
-| "Gemini's free-tier limit was reached" | Free Gemini keys allow a limited number of requests per minute and per day. Wait, or add billing in Google AI Studio. |
+| "Gemini's free-tier limit was reached" | Free Gemini keys allow a limited number of requests per minute and per day. Add a free Groq key (`set_key.sh GROQ_API_KEY`) so the backup takes over, wait, or add billing in Google AI Studio. |
+| Analysis starts with "BACKUP AI: … on Groq" | Gemini hit its limit and the free backup answered. It has no web search, so it is shorter and unverified. Run it again later for a full analysis. |
 | "Live web research was not available on your AI plan" | Your Gemini project has no Google Search grounding quota left. The analysis still ran but nothing could be checked against a source. |
 | Site shows an error page | Read the error log above. Check by hand: `cd ~/nyayasathi && ~/.virtualenvs/nyayasathi/bin/python -c "import app.main"` |
 | `Set a strong SECRET_KEY before running in production` | `.env` still has the placeholder secret. Generate one: `python3 -c "import secrets; print(secrets.token_urlsafe(48))"` |

@@ -61,6 +61,7 @@ pip install -r requirements.txt</code></pre></li>
 <pre><span class="lang">bash</span><code>cp .env.example .env
 <span class="c"># then edit .env and set ONE of:</span>
 GEMINI_API_KEY=...          <span class="c"># free tier, Google AI Studio</span>
+GROQ_API_KEY=...            <span class="c"># optional free backup, console.groq.com</span>
 ANTHROPIC_API_KEY=sk-ant-... <span class="c"># paid</span></code></pre></li>
 <li><h3>Start the server</h3>
 <pre><span class="lang">bash</span><code>uvicorn app.main:app --reload</code></pre>
@@ -87,7 +88,8 @@ pytest -q</code></pre>
 <thead><tr><th>Symptom</th><th>Cause and fix</th></tr></thead>
 <tbody>
 <tr><td>“The Anthropic API key is invalid” / “The Gemini API key is invalid”</td><td>Check the key in <code>.env</code> and restart the server.</td></tr>
-<tr><td>“Gemini's free-tier limit was reached”</td><td>Free keys allow a limited number of requests per minute and per day. Wait, or enable billing in Google AI Studio.</td></tr>
+<tr><td>“Gemini's free-tier limit was reached”</td><td>Free keys allow a limited number of requests per minute and per day. Add a free <code>GROQ_API_KEY</code> so the backup AI takes over, wait, or enable billing in Google AI Studio.</td></tr>
+<tr><td>“BACKUP AI: … made by openai/gpt-oss-120b on Groq”</td><td>The main provider hit its limit, so the free Groq backup answered. It has no web search, so the analysis is shorter and unverified. Run it again later for a full researched analysis.</td></tr>
 <tr><td>Analysis fails with a provider error</td><td>The AI provider rejected or rate-limited the request. The message says which; wait a minute and re-run.</td></tr>
 <tr><td>Voice button shows an error</td><td>Dictation uses the browser's Web Speech API. Use Chrome, Edge or Safari and allow the microphone.</td></tr>
 <tr><td>“Unsupported file type”</td><td>Upload PDF, DOCX, TXT, MD, CSV, PNG, JPG, WEBP or GIF, up to 15 MB each, 20 per matter.</td></tr>

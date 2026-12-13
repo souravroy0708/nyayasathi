@@ -260,6 +260,7 @@ pip install -r requirements.txt</code></pre></li>
 <pre><span class="lang">bash</span><code>cp .env.example .env
 <span class="c"># then edit .env and set ONE of:</span>
 GEMINI_API_KEY=...          <span class="c"># free tier, Google AI Studio</span>
+GROQ_API_KEY=...            <span class="c"># optional free backup, console.groq.com</span>
 ANTHROPIC_API_KEY=sk-ant-... <span class="c"># paid</span></code></pre></li>
 <li><h3>Start the server</h3>
 <pre><span class="lang">bash</span><code>uvicorn app.main:app --reload</code></pre>
@@ -286,7 +287,8 @@ pytest -q</code></pre>
 <thead><tr><th>Symptom</th><th>Cause and fix</th></tr></thead>
 <tbody>
 <tr><td>“The Anthropic API key is invalid” / “The Gemini API key is invalid”</td><td>Check the key in <code>.env</code> and restart the server.</td></tr>
-<tr><td>“Gemini's free-tier limit was reached”</td><td>Free keys allow a limited number of requests per minute and per day. Wait, or enable billing in Google AI Studio.</td></tr>
+<tr><td>“Gemini's free-tier limit was reached”</td><td>Free keys allow a limited number of requests per minute and per day. Add a free <code>GROQ_API_KEY</code> so the backup AI takes over, wait, or enable billing in Google AI Studio.</td></tr>
+<tr><td>“BACKUP AI: … made by openai/gpt-oss-120b on Groq”</td><td>The main provider hit its limit, so the free Groq backup answered. It has no web search, so the analysis is shorter and unverified. Run it again later for a full researched analysis.</td></tr>
 <tr><td>Analysis fails with a provider error</td><td>The AI provider rejected or rate-limited the request. The message says which; wait a minute and re-run.</td></tr>
 <tr><td>Voice button shows an error</td><td>Dictation uses the browser's Web Speech API. Use Chrome, Edge or Safari and allow the microphone.</td></tr>
 <tr><td>“Unsupported file type”</td><td>Upload PDF, DOCX, TXT, MD, CSV, PNG, JPG, WEBP or GIF, up to 15 MB each, 20 per matter.</td></tr>
@@ -673,9 +675,13 @@ PAGES["deployment"] = {
 <div class="table-wrap"><table>
 <thead><tr><th>Variable</th><th>Default</th><th>Purpose</th></tr></thead>
 <tbody>
-<tr><td><code>AI_PROVIDER</code></td><td><code>auto</code></td><td><code>auto</code>, <code>gemini</code> or <code>anthropic</code>. Auto uses Anthropic if its key is set, else Gemini</td></tr>
+<tr><td><code>AI_PROVIDER</code></td><td><code>auto</code></td><td><code>auto</code>, <code>gemini</code>, <code>groq</code> or <code>anthropic</code>. Auto uses Anthropic if its key is set, else Gemini, else Groq</td></tr>
 <tr><td><code>GEMINI_API_KEY</code></td><td>empty</td><td>Free-tier key from <a href="https://aistudio.google.com/apikey">Google AI Studio</a></td></tr>
 <tr><td><code>GEMINI_MODEL</code>, <code>GEMINI_CHAT_MODEL</code></td><td><code>gemini-flash-latest</code></td><td>Gemini models for analysis and chat</td></tr>
+<tr><td><code>GROQ_API_KEY</code></td><td>empty</td><td>Free key from <a href="https://console.groq.com/keys">Groq</a> (no card). Beside another key it is the automatic backup when that provider is rate-limited or down</td></tr>
+<tr><td><code>GROQ_MODEL</code>, <code>GROQ_CHAT_MODEL</code></td><td><code>openai/gpt-oss-120b</code></td><td>Groq models for the backup</td></tr>
+<tr><td><code>GROQ_TOKENS_PER_MINUTE</code></td><td><code>8000</code></td><td>Groq plan limit; each backup request (prompt plus reply) is sized to fit</td></tr>
+<tr><td><code>AI_FALLBACK_ENABLED</code></td><td><code>true</code></td><td>Set <code>false</code> to show the main provider's error instead of using the backup</td></tr>
 <tr><td><code>ANTHROPIC_API_KEY</code></td><td>empty</td><td>Claude key. No key for either provider means demo mode</td></tr>
 <tr><td><code>ANALYSIS_MODEL</code></td><td><code>claude-opus-5-5</code></td><td>Model for full analyses</td></tr>
 <tr><td><code>CHAT_MODEL</code></td><td><code>claude-sonnet-5-5</code></td><td>Model for chat and JSON repair</td></tr>
@@ -718,7 +724,7 @@ bash deploy/pythonanywhere/setup.sh       <span class="c"># EU server: add &lt;u
 <tr><td>Server starts outside the project folder</td><td><code>.env</code> and the database are found from the project path, not the working directory</td></tr>
 <tr><td>Network filesystem</td><td>SQLite WAL is off by default (<code>SQLITE_WAL=false</code>), with a busy timeout</td></tr>
 <tr><td>Behind a proxy</td><td><code>--proxy-headers</code> so rate limits see the real client IP</td></tr>
-<tr><td>Free accounts reach allow-listed sites only</td><td><code>api.anthropic.com</code> and Google's <code>*.googleapis.com</code> (Gemini) are on the allow-list; web search runs on the provider's side</td></tr>
+<tr><td>Free accounts reach allow-listed sites only</td><td><code>api.anthropic.com</code>, Google's <code>*.googleapis.com</code> (Gemini) and <code>api.groq.com</code> (backup) are on the allow-list; web search runs on the provider's side</td></tr>
 <tr><td>No static file mappings for ASGI sites</td><td>FastAPI serves <code>/static</code> itself</td></tr>
 </tbody></table></div>
 <p>Schedule <code>deploy/pythonanywhere/backup.sh</code> daily from the <strong>Tasks</strong> page to keep 14 copies of the database and uploads.</p>
@@ -907,8 +913,8 @@ _FAQ = [
     ("Which languages can I dictate in?", "English (India), Hindi, Telugu, Tamil, Bengali, Marathi, Kannada, Gujarati and Malayalam, depending on your browser. The analysis is written in English."),
     ("Does it predict whether we will win?", "No. Outcome percentages invite false confidence. It rates arguments as strong, moderate or weak and lists the gaps instead."),
     ("Where is my data stored?", "In the SQLite database and upload folder on the server you deploy to. During analysis, content is sent to Anthropic's API; use a zero-retention plan for client data."),
-    ("Which AI model does it use?", "Either Google Gemini (default gemini-flash-latest, free tier available) or Anthropic Claude (claude-opus-5-5 for analyses, claude-sonnet-5-5 for chat). Set AI_PROVIDER, or leave it on auto. All calls go through one module."),
-    ("Is there a free option?", "Yes. Create a Gemini key in Google AI Studio and set GEMINI_API_KEY. Free-tier limits are low and Google may use free-tier prompts to improve its products, so use test matters only."),
+    ("Which AI model does it use?", "Either Google Gemini (default gemini-flash-latest, free tier available) or Anthropic Claude (claude-opus-5-5 for analyses, claude-sonnet-5-5 for chat). Set AI_PROVIDER, or leave it on auto. With a free Groq key added, openai/gpt-oss-120b on Groq takes over automatically when the main provider hits its limit. All calls go through one module."),
+    ("Is there a free option?", "Yes. Create a Gemini key in Google AI Studio and set GEMINI_API_KEY. Free-tier limits are low and Google may use free-tier prompts to improve its products, so use test matters only. Add a free Groq key (console.groq.com, no card) as an automatic backup for when Gemini's limit is reached."),
     ("How much does an analysis cost to run?", "It depends on document size and searches. Token use is stored with every analysis so you can measure cost per matter; WEB_SEARCH_MAX_USES caps searches."),
     ("Can I use it without an API key?", "Yes, in demo mode. You get a fixed, clearly-labelled sample so you can explore the interface."),
 ]
@@ -928,6 +934,15 @@ PAGES["changelog"] = {
     "lede": "Notable changes to NyayaSathi, newest first.",
     "read": "2 min read",
     "body": """
+<h2 id="v0-1-6">v0.1.6 · 14 December 2026</h2>
+<p><span class="badge info">AI</span></p>
+<ul>
+<li>Free backup AI: with <code>GROQ_API_KEY</code> set, <code>openai/gpt-oss-120b</code> on Groq answers automatically when Gemini or Claude hits its limit or is down</li>
+<li>Backup requests are sized to Groq's free 8,000 tokens a minute; PDFs are sent as extracted text; images are listed as not read</li>
+<li>Analyses made by the backup carry a clear warning; <code>/healthz</code> shows the fallback provider</li>
+<li>Groq can also be the only provider (<code>AI_PROVIDER=groq</code>); new <code>set_key.sh</code> adds a key to an existing <code>.env</code></li>
+</ul>
+
 <h2 id="v0-1-5">v0.1.5 · 14 December 2026</h2>
 <p><span class="badge info">Design</span></p>
 <ul>

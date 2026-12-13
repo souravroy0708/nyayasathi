@@ -63,8 +63,8 @@ class Settings(BaseSettings):
     # A job still "running" after this long is treated as interrupted (e.g. the server restarted).
     analysis_stale_minutes: int = 15
 
-    # AI provider: "auto" picks Anthropic if its key is set, otherwise Gemini if its key is set, otherwise demo mode.
-    ai_provider: str = "auto"  # auto | anthropic | gemini
+    # AI provider: "auto" picks Anthropic if its key is set, then Gemini, then Groq, otherwise demo mode.
+    ai_provider: str = "auto"  # auto | anthropic | gemini | groq
 
     # Anthropic (Claude)
     anthropic_api_key: str = ""
@@ -75,6 +75,14 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     gemini_model: str = "gemini-flash-latest"
     gemini_chat_model: str = "gemini-flash-latest"
+
+    # Groq (free tier, no card: https://console.groq.com/keys). With a Groq key set alongside another provider,
+    # Groq becomes the automatic fallback when that provider hits its rate limit or is unavailable.
+    groq_api_key: str = ""
+    groq_model: str = "openai/gpt-oss-120b"
+    groq_chat_model: str = "openai/gpt-oss-120b"
+    groq_tokens_per_minute: int = 8000  # free-plan TPM; each request (prompt + reply) is sized to fit
+    ai_fallback_enabled: bool = True
 
     analysis_max_tokens: int = 16000
     chat_max_tokens: int = 4000
@@ -87,13 +95,20 @@ class Settings(BaseSettings):
     def provider(self) -> str:
         """The provider actually in use: anthropic, gemini, or none (demo mode)."""
         choice = self.ai_provider.strip().lower()
-        has = {"anthropic": bool(self.anthropic_api_key.strip()), "gemini": bool(self.gemini_api_key.strip())}
+        has = {"anthropic": bool(self.anthropic_api_key.strip()), "gemini": bool(self.gemini_api_key.strip()),
+               "groq": bool(self.groq_api_key.strip())}
         if choice in has:
             return choice if has[choice] else "none"
-        if has["anthropic"]:
-            return "anthropic"
-        if has["gemini"]:
-            return "gemini"
+        for name in ("anthropic", "gemini", "groq"):
+            if has[name]:
+                return name
+        return "none"
+
+    @property
+    def fallback_provider(self) -> str:
+        """Backup provider used when the main one is rate-limited or down: groq, or none."""
+        if self.ai_fallback_enabled and self.groq_api_key.strip() and self.provider not in ("groq", "none"):
+            return "groq"
         return "none"
 
     @property
@@ -103,8 +118,13 @@ class Settings(BaseSettings):
 
     def model_for(self, purpose: str) -> str:
         """Model name for 'analysis' or 'chat' on the active provider."""
-        if self.provider == "gemini":
+        return self.model_for_provider(self.provider, purpose)
+
+    def model_for_provider(self, provider: str, purpose: str) -> str:
+        if provider == "gemini":
             return self.gemini_model if purpose == "analysis" else self.gemini_chat_model
+        if provider == "groq":
+            return self.groq_model if purpose == "analysis" else self.groq_chat_model
         return self.analysis_model if purpose == "analysis" else self.chat_model
 
     @property

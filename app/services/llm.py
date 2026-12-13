@@ -1,4 +1,6 @@
-"""LLM clients behind one `run()` function: Anthropic Claude (web search tool) or Google Gemini (Google Search grounding).
+"""LLM clients behind one `run()` function: Anthropic Claude (web search tool), Google Gemini (Google Search
+grounding) or Groq (text only, no search). With a Groq key set beside another provider, Groq is the automatic
+fallback when that provider is rate-limited or unavailable.
 
 Callers pass Anthropic-style messages (text, image and document blocks); each provider adapter converts them.
 """
@@ -16,7 +18,11 @@ settings = get_settings()
 
 
 class LLMError(RuntimeError):
-    pass
+    """`kind` is "limit" (rate or quota limit), "unavailable" (overloaded, outage, network) or "error"."""
+
+    def __init__(self, message: str, kind: str = "error"):
+        super().__init__(message)
+        self.kind = kind
 
 
 @dataclass
@@ -28,6 +34,9 @@ class LLMResult:
     model: str = ""
     provider: str = ""
     search_unavailable: bool = False  # search was requested but the provider/plan refused it
+    fallback_from: str = ""  # main provider that failed when this result came from the fallback
+    fallback_reason: str = ""  # "limit" or "unavailable"
+    skipped_files: list[str] = field(default_factory=list)  # attachments the model could not read (images on Groq)
     input_tokens: int = 0
     output_tokens: int = 0
     duration_ms: int = 0
@@ -36,9 +45,29 @@ class LLMResult:
 def run(system: str, messages: list[dict], model: str | None = None, max_tokens: int = 4000,
         use_search: bool = True, purpose: str = "analysis") -> LLMResult:
     """Call the active provider. `model=None` picks the configured model for `purpose` (analysis | chat)."""
-    model = model or settings.model_for(purpose)
-    if settings.provider == "gemini":
+    primary = settings.provider
+    try:
+        return _run_provider(primary, system, messages, model or settings.model_for(purpose), max_tokens, use_search)
+    except LLMError as e:
+        backup = settings.fallback_provider
+        if backup == "none" or e.kind not in ("limit", "unavailable"):
+            raise
+        log.warning("%s failed (%s: %s); falling back to %s", primary, e.kind, e, backup)
+        try:
+            result = _run_provider(backup, system, messages, settings.model_for_provider(backup, purpose),
+                                   max_tokens, use_search)
+        except LLMError as e2:
+            raise LLMError(f"{e} The backup AI ({backup}) also failed: {e2}", kind=e2.kind) from e2
+        result.fallback_from, result.fallback_reason = primary, e.kind
+        return result
+
+
+def _run_provider(provider: str, system: str, messages: list[dict], model: str, max_tokens: int,
+                  use_search: bool) -> LLMResult:
+    if provider == "gemini":
         return _run_gemini(system, messages, model, max_tokens, use_search)
+    if provider == "groq":
+        return _run_groq(system, messages, model, max_tokens, use_search)
     return _run_anthropic(system, messages, model, max_tokens, use_search)
 
 
@@ -79,11 +108,16 @@ def _run_anthropic(system: str, messages: list[dict], model: str, max_tokens: in
         except anthropic.AuthenticationError as e:
             raise LLMError("The Anthropic API key is invalid. Check ANTHROPIC_API_KEY.") from e
         except anthropic.RateLimitError as e:
-            raise LLMError("The AI provider is rate-limiting requests. Try again in a minute.") from e
+            raise LLMError("The AI provider is rate-limiting requests. Try again in a minute.", kind="limit") from e
+        except (anthropic.APIConnectionError, anthropic.InternalServerError) as e:
+            raise LLMError(f"The AI provider is unavailable right now: {getattr(e, 'message', e)}",
+                           kind="unavailable") from e
         except anthropic.BadRequestError as e:
             raise LLMError(f"The AI provider rejected the request: {getattr(e, 'message', e)}") from e
         except anthropic.APIError as e:
-            raise LLMError(f"AI provider error: {getattr(e, 'message', e)}") from e
+            status = getattr(e, "status_code", None) or 0
+            raise LLMError(f"AI provider error: {getattr(e, 'message', e)}",
+                           kind="unavailable" if status >= 500 else "error") from e
 
         in_tok += resp.usage.input_tokens
         out_tok += resp.usage.output_tokens
@@ -165,7 +199,9 @@ def _gemini_error(e) -> LLMError:
         return LLMError("The Gemini API key is invalid or not allowed. Check GEMINI_API_KEY.")
     if code == 429:
         return LLMError("Gemini's free-tier limit was reached (requests per minute or per day). "
-                        "Wait a minute, or try again tomorrow if the daily limit is used up.")
+                        "Wait a minute, or try again tomorrow if the daily limit is used up.", kind="limit")
+    if isinstance(code, int) and code >= 500:
+        return LLMError(f"Gemini is unavailable right now ({code}). Please try again shortly.", kind="unavailable")
     if code == 404:
         return LLMError(f"Gemini model not found. Check GEMINI_MODEL (currently '{settings.gemini_model}').")
     return LLMError(f"Gemini error: {msg}")
@@ -199,8 +235,13 @@ def _run_gemini(system: str, messages: list[dict], model: str, max_tokens: int, 
                 resp = call(False)
             except errors.APIError as e2:
                 raise _gemini_error(e2) from e2
+            except Exception as e2:  # noqa: BLE001
+                raise LLMError(f"Could not reach Gemini: {e2}", kind="unavailable") from e2
         else:
             raise _gemini_error(e) from e
+    except Exception as e:  # noqa: BLE001  network, proxy or transport failure (the SDK's transports vary)
+        log.exception("Gemini request failed")
+        raise LLMError(f"Could not reach Gemini: {e}", kind="unavailable") from e
 
     try:
         text = resp.text or ""
@@ -232,6 +273,121 @@ def _run_gemini(system: str, messages: list[dict], model: str, max_tokens: int, 
         search_unavailable=search_unavailable,
         input_tokens=getattr(usage, "prompt_token_count", 0) or 0,
         output_tokens=getattr(usage, "candidates_token_count", 0) or 0,
+        duration_ms=int((time.monotonic() - started) * 1000),
+    )
+
+
+# ------------------------------------------------------------------------------------------ Groq (fallback)
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+CHARS_PER_TOKEN = 3.2  # conservative estimate for English legal text and JSON
+GROQ_COMPACT_NOTE = (
+    "\n\nOUTPUT BUDGET: you are a backup model with a small token budget. Keep the answer short. If a JSON object "
+    "is requested, keep every string brief, give at most 3 items per list, and still return the complete object "
+    "with every top-level key."
+)
+TRIM_MARK = "\n\n[...trimmed to fit the backup model's limit...]\n\n"
+
+
+def _groq_text(messages: list[dict]) -> tuple[list[dict], list[str]]:
+    """Flatten Anthropic-style blocks to plain text. PDFs become extracted text; images are skipped."""
+    from .documents import extract_text
+
+    out, skipped = [], []
+    for m in messages:
+        content = m.get("content")
+        if isinstance(content, str):
+            out.append({"role": m["role"], "content": content})
+            continue
+        parts, last_label = [], ""
+        for block in content or []:
+            btype = block.get("type") if isinstance(block, dict) else None
+            if btype == "text":
+                parts.append(block["text"])
+                if block["text"].startswith("<<"):
+                    last_label = block["text"].strip("<>").split(":")[0]
+            elif btype == "document":
+                text = extract_text(base64.b64decode(block["source"]["data"]), "pdf")
+                if text:
+                    parts.append(f"<document_text>\n{text}\n</document_text>")
+                else:
+                    parts.append("(scanned PDF: the backup model cannot read it)")
+                    skipped.append(last_label or "PDF")
+            elif btype == "image":
+                parts.append("(image: the backup model cannot read images)")
+                skipped.append(last_label or "image")
+        out.append({"role": m["role"], "content": "\n\n".join(parts)})
+    return out, skipped
+
+
+def _fit_to_budget(system: str, convo: list[dict], max_tokens: int) -> tuple[str, list[dict], int]:
+    """Size the request so prompt + reply fit the per-minute token limit.
+
+    Trims the longest part (system prompt or a message) from the middle, keeping its start and end, until the
+    estimate fits with room for a useful reply. Returns (system, convo, reply_tokens).
+    """
+    budget = max(2000, settings.groq_tokens_per_minute - 300)
+    min_reply = min(max_tokens, max(1200, budget // 2))
+    parts = [system] + [m["content"] for m in convo]
+
+    def est() -> int:
+        return int(sum(len(p) for p in parts) / CHARS_PER_TOKEN) + 20 * len(parts)
+
+    for _ in range(6):
+        over = est() + min_reply - budget
+        if over <= 0:
+            break
+        i = max(range(len(parts)), key=lambda k: len(parts[k]))
+        text = parts[i]
+        keep = max(400, len(text) - int(over * CHARS_PER_TOKEN) - len(TRIM_MARK) - 50)
+        if keep >= len(text):
+            break
+        head = int(keep * 0.6)
+        parts[i] = text[:head] + TRIM_MARK + text[len(text) - (keep - head):]
+    convo = [{**m, "content": parts[k + 1]} for k, m in enumerate(convo)]
+    return parts[0], convo, max(256, min(max_tokens, budget - est()))
+
+
+def _run_groq(system: str, messages: list[dict], model: str, max_tokens: int, use_search: bool) -> LLMResult:
+    import httpx
+
+    convo, skipped = _groq_text(messages)
+    system, convo, reply_tokens = _fit_to_budget(system + GROQ_COMPACT_NOTE, convo, max_tokens)
+    body = {"model": model, "messages": [{"role": "system", "content": system}] + convo,
+            "max_completion_tokens": reply_tokens, "temperature": 0.3}
+    if model.startswith("openai/gpt-oss"):
+        body["reasoning_effort"] = "low"  # reasoning tokens count against the same small budget
+    started = time.monotonic()
+    try:
+        resp = httpx.post(GROQ_URL, json=body, timeout=180,
+                          headers={"Authorization": f"Bearer {settings.groq_api_key.strip()}"})
+    except Exception as e:  # noqa: BLE001  network, proxy or transport failure
+        log.exception("Groq request failed")
+        raise LLMError(f"Could not reach Groq: {e}", kind="unavailable") from e
+    if resp.status_code != 200:
+        try:
+            msg = resp.json().get("error", {}).get("message", "") or resp.text[:300]
+        except ValueError:
+            msg = resp.text[:300]
+        if resp.status_code in (401, 403):
+            raise LLMError("The Groq API key is invalid. Check GROQ_API_KEY.")
+        if resp.status_code in (413, 429):
+            wait = resp.headers.get("retry-after")
+            raise LLMError("Groq's free-tier limit was reached" + (f"; try again in {wait} seconds." if wait else
+                           ". Wait a minute and try again."), kind="limit")
+        raise LLMError(f"Groq error ({resp.status_code}): {msg}",
+                       kind="unavailable" if resp.status_code >= 500 else "error")
+    data = resp.json()
+    try:
+        text = data["choices"][0]["message"].get("content") or ""
+    except (KeyError, IndexError):
+        text = ""
+    if not text.strip():
+        raise LLMError("The backup AI returned no text. Please try again.")
+    usage = data.get("usage") or {}
+    return LLMResult(
+        text=text.strip(), sources=[], cited=[], model=model, provider="groq",
+        search_unavailable=use_search and settings.web_search_enabled, skipped_files=skipped,
+        input_tokens=usage.get("prompt_tokens", 0) or 0, output_tokens=usage.get("completion_tokens", 0) or 0,
         duration_ms=int((time.monotonic() - started) * 1000),
     )
 

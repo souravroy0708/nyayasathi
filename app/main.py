@@ -24,7 +24,7 @@ settings.upload_dir.mkdir(parents=True, exist_ok=True)
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     if settings.demo_mode:
-        logging.getLogger("nyayasathi").warning("DEMO MODE: no ANTHROPIC_API_KEY or GEMINI_API_KEY set; analyses return a fixed sample.")
+        logging.getLogger("nyayasathi").warning("DEMO MODE: no GEMINI_API_KEY, GROQ_API_KEY or ANTHROPIC_API_KEY set; analyses return a fixed sample.")
     yield
 
 
@@ -58,7 +58,9 @@ async def unhandled(request: Request, exc: Exception):  # pragma: no cover
 @app.get("/healthz", include_in_schema=False)
 def healthz():
     return {"status": "ok", "demo_mode": settings.demo_mode, "provider": settings.provider,
-            "analysis_model": settings.model_for("analysis")}
+            "analysis_model": settings.model_for("analysis"), "fallback": settings.fallback_provider,
+            "fallback_model": settings.model_for_provider(settings.fallback_provider, "analysis")
+            if settings.fallback_provider != "none" else None}
 
 
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "app" / "static")), name="static")
