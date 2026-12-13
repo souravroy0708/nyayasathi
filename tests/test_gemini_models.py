@@ -70,3 +70,48 @@ def test_nothing_works_gives_clear_error(monkeypatch):
     monkeypatch.setattr(llm, "_gemini_client", lambda: fake)
     with pytest.raises(llm.LLMError, match="No Gemini model worked"):
         llm.run("s", [{"role": "user", "content": "q"}], model="old-name", use_search=False)
+
+
+def _empty(reason="MALFORMED_FUNCTION_CALL"):
+    from google.genai import types
+    return types.GenerateContentResponse.model_validate({
+        "candidates": [{"content": {"role": "model", "parts": []}, "finish_reason": reason}],
+        "usage_metadata": {"prompt_token_count": 10, "candidates_token_count": 0},
+    })
+
+
+def test_malformed_function_call_retries_with_search_first(monkeypatch):
+    monkeypatch.setattr(S, "web_search_enabled", True)
+    fake = FakeClient([_empty(), _resp("ok with search")])
+    monkeypatch.setattr(llm, "_gemini_client", lambda: fake)
+    r = llm.run("s", [{"role": "user", "content": "q"}], model="gemini-3.8-flash", use_search=True)
+    assert r.text == "ok with search" and not r.search_unavailable
+    assert all(c["config"].tools for c in fake.models.calls)
+
+
+def test_malformed_function_call_then_without_search(monkeypatch):
+    monkeypatch.setattr(S, "web_search_enabled", True)
+    fake = FakeClient([_empty(), _empty(), _resp("ok without search")])
+    monkeypatch.setattr(llm, "_gemini_client", lambda: fake)
+    r = llm.run("s", [{"role": "user", "content": "q"}], model="gemini-3.8-flash", use_search=True)
+    assert r.text == "ok without search" and r.search_unavailable
+    assert fake.models.calls[-1]["config"].tools is None
+
+
+def test_repeated_empty_answers_fall_back_to_groq(monkeypatch):
+    import httpx
+    from tests.test_groq import FakeGroq, _ok
+    monkeypatch.setattr(S, "web_search_enabled", True)
+    monkeypatch.setattr(S, "groq_api_key", "g")
+    monkeypatch.setattr(llm, "_gemini_client", lambda: FakeClient([_empty(), _empty(), _empty()]))
+    monkeypatch.setattr(httpx, "post", FakeGroq([_ok("backup")]))
+    r = llm.run("s", [{"role": "user", "content": "q"}], model="gemini-3.8-flash", use_search=True)
+    assert r.provider == "groq" and r.text == "backup"
+
+
+def test_safety_block_is_not_retried(monkeypatch):
+    fake = FakeClient([_empty("SAFETY")])
+    monkeypatch.setattr(llm, "_gemini_client", lambda: fake)
+    with pytest.raises(llm.LLMError, match="declined"):
+        llm.run("s", [{"role": "user", "content": "q"}], model="gemini-3.8-flash", use_search=True)
+    assert len(fake.models.calls) == 1

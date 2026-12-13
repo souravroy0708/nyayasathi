@@ -112,3 +112,24 @@ class Message(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     matter: Mapped[Matter] = relationship(back_populates="messages")
+
+
+class TrialRun(Base):
+    """A no-account trial analysis. The visitor's IP is stored only as a salted hash."""
+    __tablename__ = "trial_runs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    token: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    ip_hash: Mapped[str] = mapped_column(String(64), index=True)
+    status: Mapped[str] = mapped_column(String(20), default="pending")  # pending | running | done | failed
+    error: Mapped[str] = mapped_column(Text, default="")
+    side: Mapped[str] = mapped_column(String(20), default="defence")
+    state: Mapped[str] = mapped_column(String(80), default="")
+    offence_date: Mapped[str] = mapped_column(String(20), default="")
+    narrative: Mapped[str] = mapped_column(Text, default="")
+    model: Mapped[str] = mapped_column(String(80), default="")
+    output: Mapped[dict] = mapped_column(JSON, default=dict)
+    verification: Mapped[dict] = mapped_column(JSON, default=dict)
+    sources: Mapped[list] = mapped_column(JSON, default=list)
+    duration_ms: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)

@@ -37,6 +37,26 @@
   <p class="lede">Notable changes to NyayaSathi, newest first.</p>
   <div class="meta-line"><span>Updated 13 Dec 2026</span><span>2 min read</span><span>Applies to v0.1</span></div>
   
+<h2 id="v0-1-9">v0.1.9 · 14 December 2026</h2>
+<p><span class="badge info">Product</span></p>
+<ul>
+<li>Public sample analysis at <code>/sample</code>: a prepared matter (loan, bounced cheque, WhatsApp admissions, call recording) with the full two-sided brief, readable without an account</li>
+<li>Free trial at <code>/try</code>: one live analysis per visitor IP without an account, text only, with a site-wide daily cap; failed runs do not use up the trial and point to the sample</li>
+<li>Visitor IPs are stored only as salted hashes; trial data is deleted after 30 days</li>
+<li>Home page section "See it before you sign up", plus Sample and Try free in the menu</li>
+</ul>
+
+<h2 id="v0-1-8">v0.1.8 · 14 December 2026</h2>
+<p><span class="badge info">AI</span></p>
+<ul>
+<li>New analysis prompt (version 2026-12-14.1): the AI reasons as a Senior Advocate with 30+ years of High Court and Supreme Court practice</li>
+<li>Reads the file in counsel's order: chronology, then limitation, jurisdiction, forum and maintainability, then merits ingredient by ingredient, then the questions the bench will ask</li>
+<li>Covers civil remedies beside criminal ones: money and summary suits (Order XXXVII), attachment before judgment, Limitation Act deadlines, NI Act s.138, pre-institution mediation and writs; never criminalises a purely civil dispute</li>
+<li>Old and new law side by side (BNS/BNSS/BSA with IPC/CrPC/Evidence Act), BSA s.63 guidance for audio and other electronic evidence, and the latest position of law preferred</li>
+<li>Flags when the selected side ("We act for") does not match the facts</li>
+<li>Follow-up chat answers as senior counsel and drafts court-ready grounds, notices and applications; the backup model gets a short version of the same prompt</li>
+</ul>
+
 <h2 id="v0-1-7">v0.1.7 · 14 December 2026</h2>
 <p><span class="badge ok">Fix</span></p>
 <ul>
@@ -45,6 +65,7 @@
 <li>Network and proxy failures count as "unavailable", so the backup AI takes over</li>
 <li>Unexpected errors now name the error type and job number for the server log</li>
 <li>Dates in the sidebar and analysis header show in your local time zone</li>
+<li>Fixed "Gemini returned no text (MALFORMED_FUNCTION_CALL)": when Gemini's search tool ends a turn without text, the app retries with search, then without search (labelled), then hands over to the Groq backup if set</li>
 <li>Error messages stay on screen until closed and have a Copy button; a failed analysis also leaves an error box (with time, matter and job number) above the case details</li>
 <li>Fixed "Gemini model not found": the default is now <code>gemini-3.8-flash</code>, and if the configured model is retired or not on your plan the app tries other current Flash models, then asks your key which models it can use, and remembers the one that works</li>
 <li>Fixed "Could not reach Gemini: [Errno 101] Network is unreachable" on PythonAnywhere: AI calls now go through its proxy automatically (<code>OUTBOUND_PROXY=auto</code>); <code>/healthz</code> reports it</li>

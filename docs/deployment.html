@@ -47,6 +47,7 @@
 <tr><td><code>GROQ_API_KEY</code></td><td>empty</td><td>Free key from <a href="https://console.groq.com/keys">Groq</a> (no card). Beside another key it is the automatic backup when that provider is rate-limited or down</td></tr>
 <tr><td><code>GROQ_MODEL</code>, <code>GROQ_CHAT_MODEL</code></td><td><code>openai/gpt-oss-120b</code></td><td>Groq models for the backup</td></tr>
 <tr><td><code>GROQ_TOKENS_PER_MINUTE</code></td><td><code>8000</code></td><td>Groq plan limit; each backup request (prompt plus reply) is sized to fit</td></tr>
+<tr><td><code>TRIAL_ENABLED</code>, <code>TRIAL_RUNS_PER_IP</code>, <code>TRIAL_DAILY_LIMIT</code></td><td><code>true</code>, <code>1</code>, <code>30</code></td><td>Public free trial at <code>/try</code>: one analysis per visitor IP without an account, and a site-wide daily cap</td></tr>
 <tr><td><code>OUTBOUND_PROXY</code></td><td><code>auto</code></td><td>Proxy for AI calls. <code>auto</code> uses PythonAnywhere's <code>http://proxy.server:3128</code> when running there; or a URL, or <code>off</code></td></tr>
 <tr><td><code>AI_FALLBACK_ENABLED</code></td><td><code>true</code></td><td>Set <code>false</code> to show the main provider's error instead of using the backup</td></tr>
 <tr><td><code>ANTHROPIC_API_KEY</code></td><td>empty</td><td>Claude key. No key for either provider means demo mode</td></tr>

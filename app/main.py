@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from .config import BASE_DIR, get_settings
 from .database import init_db
 from .proxy import configure_outbound_proxy
-from .routers import auth, matters, pages
+from .routers import auth, matters, pages, trial
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 settings = get_settings()
@@ -72,3 +72,5 @@ app.mount("/static", StaticFiles(directory=str(BASE_DIR / "app" / "static")), na
 app.include_router(pages.router)
 app.include_router(auth.router)
 app.include_router(matters.router)
+app.include_router(trial.pages)
+app.include_router(trial.api)

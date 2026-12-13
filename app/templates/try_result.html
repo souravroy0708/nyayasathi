@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_analysis_view.html" import render %}
+{% block title %}Your free analysis · {{ app_name }}{% endblock %}
+{% block body_class %}landing public{% endblock %}
+{% block content %}
+{% set active = 'try' %}{% include "_public_nav.html" %}
+<main id="main" class="pub-wrap">
+  {% if run.status in ('pending', 'running') %}
+  <div class="panel pub-wait" role="status" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <h1>Analysing your case…</h1>
+    <p>Researching the law and building both sides. This usually takes one to three minutes. This page refreshes by itself; you can also bookmark it and come back.</p>
+    <a class="btn ghost sm" href="/sample">Read the sample while you wait</a>
+  </div>
+  <script>setTimeout(function () { location.reload(); }, 4000);</script>
+  {% elif run.status == 'failed' %}
+  <div class="job-error pub-failed" role="alert">
+    <div class="job-error-head"><strong>The free analysis could not be completed</strong></div>
+    <pre class="job-error-text">{{ run.error }}</pre>
+    <p>This does not use up your free trial. The AI service may be busy or out of free quota: try again in a few minutes, or read the complete sample analysis now.</p>
+    <div class="pub-cta"><a class="btn primary" href="/sample">Read the sample analysis</a><a class="btn ghost" href="/try">Try again</a><a class="btn quiet" href="/register">Create a free account</a></div>
+  </div>
+  {% else %}
+  <header class="pub-head left">
+    <span class="kicker">Your free analysis</span>
+    <h1>Two sides of <em>your</em> case</h1>
+    <div class="facts"><span>Acting for: {{ 'Defence' if run.side == 'defence' else 'Complainant' }}</span>{% if run.state %}<span>State: {{ run.state }}</span>{% endif %}{% if run.offence_date %}<span>Date: {{ run.offence_date }}</span>{% endif %}<span>Model: {{ run.model }}</span></div>
+  </header>
+  <details class="panel pub-case"><summary>What you told us</summary><blockquote class="pub-quote">{{ run.narrative }}</blockquote></details>
+  {{ render(o, ver, side) }}
+  <div class="cta-band"><div class="cta-card">
+    <h2>Keep this matter and <em>keep going</em></h2>
+    <p>Create a free account to save matters, attach the FIR and documents, re-run analyses and ask follow-up questions.</p>
+    <a href="/register" class="btn primary lg">Create your advocate account</a>
+  </div></div>
+  {% endif %}
+</main>
+{% include "_org_footer.html" %}
+{% endblock %}

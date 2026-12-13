@@ -50,6 +50,7 @@ Open http://localhost:8000, create an account, start a matter.
 
 - **No API key?** The app runs in **demo mode** and returns a clearly-labelled fixed sample, so you can click through the whole UI.
 - **API docs:** http://localhost:8000/api/docs (Swagger UI).
+- **Sample analysis:** http://localhost:8000/sample (no login). **Free trial:** http://localhost:8000/try (one case per IP, no login).
 
 Free option: get a Gemini key at https://aistudio.google.com/apikey and set `GEMINI_API_KEY`. Paid option: an Anthropic key from https://console.anthropic.com/. On Gemini's free tier Google may use prompts to improve its products, so use test data only. Optional free backup: a Groq key from https://console.groq.com/keys (no card) as `GROQ_API_KEY`; when Gemini hits its limit, `openai/gpt-oss-120b` on Groq answers instead (no web search, clearly labelled).
 
@@ -111,6 +112,8 @@ All settings are environment variables (see `.env.example`):
 | `GROQ_MODEL` / `GROQ_CHAT_MODEL` | `openai/gpt-oss-120b` | Groq models |
 | `GROQ_TOKENS_PER_MINUTE` | `8000` | Groq plan limit; backup requests are sized to fit |
 | `AI_FALLBACK_ENABLED` | `true` | Turn the automatic backup off |
+| `TRIAL_ENABLED` | `true` | Public free trial at `/try`: one analysis per visitor IP, no account |
+| `TRIAL_RUNS_PER_IP` / `TRIAL_DAILY_LIMIT` | `1` / `30` | Per-IP and site-wide daily caps for the free trial |
 | `OUTBOUND_PROXY` | `auto` | Proxy for AI calls; `auto` uses PythonAnywhere's `proxy.server:3128` when running there |
 | `ANTHROPIC_API_KEY` | empty | Claude key. No key for either provider = demo mode |
 | `ANALYSIS_MODEL` | `claude-opus-5-5` | Model for the full analysis |

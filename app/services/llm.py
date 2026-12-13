@@ -43,11 +43,12 @@ class LLMResult:
 
 
 def run(system: str, messages: list[dict], model: str | None = None, max_tokens: int = 4000,
-        use_search: bool = True, purpose: str = "analysis") -> LLMResult:
+        use_search: bool = True, purpose: str = "analysis", system_compact: str | None = None) -> LLMResult:
     """Call the active provider. `model=None` picks the configured model for `purpose` (analysis | chat)."""
     primary = settings.provider
     try:
-        return _run_provider(primary, system, messages, model or settings.model_for(purpose), max_tokens, use_search)
+        return _run_provider(primary, system, messages, model or settings.model_for(purpose), max_tokens, use_search,
+                             system_compact)
     except LLMError as e:
         backup = settings.fallback_provider
         if backup == "none" or e.kind not in ("limit", "unavailable"):
@@ -55,7 +56,7 @@ def run(system: str, messages: list[dict], model: str | None = None, max_tokens:
         log.warning("%s failed (%s: %s); falling back to %s", primary, e.kind, e, backup)
         try:
             result = _run_provider(backup, system, messages, settings.model_for_provider(backup, purpose),
-                                   max_tokens, use_search)
+                                   max_tokens, use_search, system_compact)
         except LLMError as e2:
             raise LLMError(f"{e} The backup AI ({backup}) also failed: {e2}", kind=e2.kind) from e2
         result.fallback_from, result.fallback_reason = primary, e.kind
@@ -63,11 +64,11 @@ def run(system: str, messages: list[dict], model: str | None = None, max_tokens:
 
 
 def _run_provider(provider: str, system: str, messages: list[dict], model: str, max_tokens: int,
-                  use_search: bool) -> LLMResult:
+                  use_search: bool, system_compact: str | None = None) -> LLMResult:
     if provider == "gemini":
         return _run_gemini(system, messages, model, max_tokens, use_search)
-    if provider == "groq":
-        return _run_groq(system, messages, model, max_tokens, use_search)
+    if provider == "groq":  # small token budget: use the short prompt when the caller has one
+        return _run_groq(system_compact or system, messages, model, max_tokens, use_search)
     return _run_anthropic(system, messages, model, max_tokens, use_search)
 
 
@@ -331,17 +332,42 @@ def _run_gemini_model(client, errors, system: str, messages: list[dict], model: 
         log.exception("Gemini request failed")
         raise LLMError(f"Could not reach Gemini: {e}", kind="unavailable") from e
 
-    try:
-        text = resp.text or ""
-    except Exception:  # noqa: BLE001  (blocked or empty candidates)
-        text = ""
-    if not text:
-        reason = ""
+    def text_and_reason(r) -> tuple[str, str]:
         try:
-            reason = str(resp.candidates[0].finish_reason)
+            t = r.text or ""
+        except Exception:  # noqa: BLE001  (blocked or empty candidates)
+            t = ""
+        try:
+            why = str(r.candidates[0].finish_reason or "")
         except Exception:  # noqa: BLE001
-            pass
-        raise LLMError(f"Gemini returned no text{f' ({reason})' if reason else ''}. Please try again.")
+            why = ""
+        return t, why
+
+    text, reason = text_and_reason(resp)
+    # The search tool sometimes ends a turn with no text (MALFORMED_FUNCTION_CALL and similar tool glitches).
+    # Retry once with search, then once without it; safety blocks are not retried.
+    retries = [True, False] if search_unavailable is False and search else [False]
+    for with_search in retries:
+        if text.strip() or any(k in reason.upper() for k in ("SAFETY", "BLOCKLIST", "PROHIBITED", "SPII", "RECITATION")):
+            break
+        log.warning("Gemini returned no text (%s); retrying %s search", reason or "empty", "with" if with_search else "without")
+        try:
+            resp = call(with_search)
+        except errors.APIError as e:
+            if _model_unavailable(e):
+                raise _ModelUnavailable(getattr(e, "message", "") or str(e)) from e
+            raise _gemini_error(e) from e
+        except Exception as e:  # noqa: BLE001
+            raise LLMError(f"Could not reach Gemini: {e}", kind="unavailable") from e
+        if not with_search:
+            search_unavailable = True
+        text, reason = text_and_reason(resp)
+    if not text.strip():
+        if any(k in reason.upper() for k in ("SAFETY", "BLOCKLIST", "PROHIBITED", "SPII")):
+            raise LLMError(f"Gemini declined to answer ({reason}). Rephrase the case details and try again.")
+        # Repeated empty answers: let the backup provider (if any) take over.
+        raise LLMError(f"Gemini returned no text{f' ({reason})' if reason else ''} after retrying. Please try again.",
+                       kind="unavailable")
 
     sources: dict[str, dict] = {}
     try:

@@ -1,0 +1,120 @@
+{#- Read-only rendering of an analysis (same JSON contract as the workspace). Used by /sample and /try/<token>. -#}
+{% macro check_badge(item) -%}
+  {%- set st = (item._check or {}).status -%}
+  {%- if st == 'verified' %}<span class="badge ok">verified</span>
+  {%- elif st == 'site_match' %}<span class="badge warn">site seen</span>
+  {%- elif st == 'unverified' %}<span class="badge bad">not verified</span>
+  {%- elif st == 'no_source' %}<span class="badge bad">no source</span>{% endif -%}
+{%- endmacro %}
+
+{% macro bullets(items, empty="None identified.") -%}
+  {%- set xs = (items or []) | select | list -%}
+  {%- if xs %}<ul class="av-list">{% for x in xs %}<li>{{ x }}</li>{% endfor %}</ul>{% else %}<p class="muted small">{{ empty }}</p>{% endif -%}
+{%- endmacro %}
+
+{% macro render(o, ver, side) %}
+{%- set us = 'Defence' if side == 'defence' else 'Complainant' -%}
+{%- set them = 'Prosecution / complainant' if side == 'defence' else 'Defence / accused' -%}
+{%- set snap = o.case_snapshot or {} -%}{%- set era = o.law_era or {} -%}{%- set fir = snap.fir or {} -%}
+{%- set opp = o.opponent_view or {} -%}{%- set cli = o.client_view or {} -%}{%- set strat = o.strategy or {} -%}
+{%- set conf = o.confidence or {} -%}{%- set counts = (ver or {}).counts or {} -%}
+
+<div class="verify-banner">
+  <div class="vb-stats">
+    <strong>Citation check</strong>
+    <span class="badge ok">{{ counts.verified or 0 }} verified</span>
+    {% if counts.site_match %}<span class="badge warn">{{ counts.site_match }} site seen</span>{% endif %}
+    <span class="badge warn">{{ counts.unverified or 0 }} check source</span>
+    <span class="badge bad">{{ counts.no_source or 0 }} no source</span>
+    <span class="muted">{{ (ver or {}).retrieved_source_count or 0 }} sources researched · confidence: {{ conf.level or '—' }}</span>
+  </div>
+  {% for w in (ver or {}).warnings or [] %}
+  <div class="vb-warn{% if w.startswith('SAMPLE') or w.startswith('DEMO') or w.startswith('BACKUP') %} demo{% endif %}">{{ w }}</div>
+  {% endfor %}
+</div>
+
+<nav class="av-toc" aria-label="Sections of this analysis">
+  <a href="#av-overview">Overview</a><a href="#av-law">Law</a><a href="#av-matrix">Ingredients</a><a href="#av-sides">Both sides</a><a href="#av-precedents">Precedents</a><a href="#av-strategy">Strategy</a>
+</nav>
+
+<section class="panel av-sec" id="av-overview">
+  <h2>Case snapshot</h2>
+  <p class="av-lead">{{ snap.summary or '—' }}</p>
+  <dl class="kv">
+    {% for k, v in [('Stage', snap.stage), ('FIR no.', fir.number), ('Police station', fir.police_station), ('Offence law', era.substantive), ('Procedure', era.procedure), ('Evidence', era.evidence)] if v %}
+    <div><dt>{{ k }}</dt><dd>{{ v }}</dd></div>
+    {% endfor %}
+  </dl>
+  {% if era.reason %}<p class="muted small">{{ era.reason }}</p>{% endif %}
+  {% if snap.key_dates %}<h3>Key dates</h3>
+  <div class="table-wrap"><table><tbody>{% for d in snap.key_dates %}<tr><td class="nowrap">{{ d.date }}</td><td>{{ d.event }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+  {% if o.client_explainer %}<h3>For the client, in plain words</h3><div class="explainer">{{ o.client_explainer }}</div>{% endif %}
+  <h3>Questions that could change the advice</h3>{{ bullets(o.clarifying_questions) }}
+  <h3>Confidence: {{ conf.level or '—' }}</h3>
+  <div class="av-two"><div><p class="muted small">Gaps</p>{{ bullets(conf.gaps) }}</div><div><p class="muted small">Must verify</p>{{ bullets(conf.must_verify) }}</div></div>
+</section>
+
+<section class="panel av-sec" id="av-law">
+  <h2>Applicable law</h2>
+  {% for l in o.applicable_law or [] %}
+  <div class="card">
+    <div class="card-head"><span class="chip gold">{{ (l.act or '') ~ ' ' ~ (l.section or '') }}</span><h4>{{ l.title }}</h4>{{ check_badge(l) }}</div>
+    {% if l.old_equivalent %}<p class="muted small">Earlier: {{ l.old_equivalent }}</p>{% endif %}
+    <div class="facts">{% for k, v in [('Cognizable', l.cognizable), ('Bailable', l.bailable), ('Compoundable', l.compoundable), ('Forum', l.triable_by)] if v and v != 'n/a' %}<span>{{ k }}: {{ v }}</span>{% endfor %}</div>
+    {% if l.punishment and l.punishment != 'n/a' %}<p><strong>Punishment / relief:</strong> {{ l.punishment }}</p>{% endif %}
+    {% if l.applies_because %}<p><strong>Why it applies:</strong> {{ l.applies_because }}</p>{% endif %}
+    {% if l.state_amendment %}<p><strong>State note:</strong> {{ l.state_amendment }}</p>{% endif %}
+    <p class="muted small">Ingredients</p>{{ bullets(l.ingredients) }}
+    {% for u in l.sources or [] %}<a class="src" href="{{ u }}" target="_blank" rel="noopener nofollow">{{ u }}</a>{% endfor %}
+  </div>
+  {% else %}<p class="muted">No provisions identified.</p>{% endfor %}
+</section>
+
+<section class="panel av-sec" id="av-matrix">
+  <h2>Ingredients against the evidence</h2>
+  {% if o.ingredient_matrix %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Provision</th><th>Ingredient</th><th>Supports</th><th>Weakens</th><th>Evidence</th></tr></thead>
+    <tbody>{% for r in o.ingredient_matrix %}<tr><td class="nowrap">{{ r.section }}</td><td>{{ r.ingredient }}</td><td>{{ bullets(r.supporting_facts, '—') }}</td><td>{{ bullets(r.weakening_facts, '—') }}</td><td>{{ bullets(r.evidence, '—') }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="muted">Not available.</p>{% endif %}
+</section>
+
+<section class="panel av-sec" id="av-sides">
+  <h2>Both sides, point by point</h2>
+  <div class="theory"><strong>{{ them }} theory:</strong> {{ opp.theory or '—' }}</div>
+  <div class="av-duels">
+    {% for g in opp.arguments or [] %}
+    {%- set ans = (cli.arguments or []) | selectattr('answers', 'equalto', g.id) | list -%}
+    <div class="duel"><div class="card opp"><div class="card-head"><span class="chip violet">{{ g.id }}</span>{% if g.strength %}<span class="pill {{ g.strength|lower }}">{{ g.strength }}</span>{% endif %}</div><p>{{ g.point }}</p>{% if g.evidence_relied_on %}<p class="muted small">Relies on: {{ g.evidence_relied_on | join(', ') }}</p>{% endif %}</div>
+    <div class="card cli"><div class="card-head"><span class="chip teal">Our answer</span>{% if ans and ans[0].strength %}<span class="pill {{ ans[0].strength|lower }}">{{ ans[0].strength }}</span>{% endif %}</div><p>{{ ans[0].point if ans else 'No direct answer identified.' }}</p></div></div>
+    {% endfor %}
+  </div>
+  <div class="theory"><strong>{{ us }} theory:</strong> {{ cli.theory or '—' }}</div>
+  <div class="av-two">
+    <div><h3>{{ 'Defences available' if side == 'defence' else 'Remedies available' }}</h3>{{ bullets(cli.defences_available) }}</div>
+    <div><h3>How the other side will resist</h3>{{ bullets(opp.bail_or_relief_opposition) }}<h3>Their likely next steps</h3>{{ bullets(opp.likely_next_steps) }}</div>
+  </div>
+</section>
+
+<section class="panel av-sec" id="av-precedents">
+  <h2>Precedents</h2>
+  {% for p in o.precedents or [] %}
+  <div class="card"><div class="card-head"><h4>{{ p.name }}</h4><span class="chip {{ 'teal' if p.helps == 'client' else 'violet' }}">{{ 'helps us' if p.helps == 'client' else 'helps opponent' }}</span>{{ check_badge(p) }}</div>
+    <p class="muted small">{{ [p.citation, p.court, p.decided_under] | select | join(' · ') }}</p><p>{{ p.holding }}</p>
+    {% for u in p.sources or [] %}<a class="src" href="{{ u }}" target="_blank" rel="noopener nofollow">{{ u }}</a>{% endfor %}</div>
+  {% else %}<p class="muted">No precedents listed.</p>{% endfor %}
+</section>
+
+<section class="panel av-sec" id="av-strategy">
+  <h2>Strategy</h2>
+  {% if strat.immediate_actions %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Action</th><th>Legal basis</th><th>When</th><th>Risk</th></tr></thead>
+    <tbody>{% for a in strat.immediate_actions %}<tr><td>{{ a.action }}</td><td>{{ a.legal_basis }}</td><td>{{ a.deadline_or_timing }}</td><td>{{ a.risk }}</td></tr>{% endfor %}</tbody>
+  </table></div>{% endif %}
+  {% if strat.options_compared %}<h3>Options compared</h3>
+  <div class="opt-grid">{% for op in strat.options_compared %}<div class="card"><h4>{{ op.option }}</h4><p class="muted small">For</p>{{ bullets(op.pros, '—') }}<p class="muted small">Against</p>{{ bullets(op.cons, '—') }}</div>{% endfor %}</div>{% endif %}
+  <div class="av-two"><div><h3>Evidence to preserve</h3>{{ bullets(strat.evidence_to_preserve) }}</div><div><h3>Documents to obtain</h3>{{ bullets(strat.documents_to_obtain) }}</div></div>
+</section>
+{% endmacro %}

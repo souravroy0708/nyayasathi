@@ -148,3 +148,17 @@ def test_network_failure_falls_back(monkeypatch, keys):
     monkeypatch.setattr(httpx, "post", FakeGroq([_ok("answer")]))
     r = llm.run("s", [{"role": "user", "content": "q"}], use_search=False)
     assert r.provider == "groq" and r.fallback_reason == "unavailable" and r.text == "answer"
+
+
+def test_backup_gets_compact_senior_advocate_prompt(monkeypatch, keys):
+    from app.services.prompts import ANALYSIS_SYSTEM, analysis_system_prompt
+
+    monkeypatch.setattr(llm, "_gemini_client", lambda: FakeClient([errors.APIError(429, {"error": {"message": "q"}})]))
+    groq = FakeGroq([_ok("{}")])
+    monkeypatch.setattr(httpx, "post", groq)
+    llm.run(analysis_system_prompt(), [{"role": "user", "content": "facts"}], use_search=False,
+            system_compact=analysis_system_prompt(compact=True))
+    sent = groq.bodies[0]["messages"][0]["content"]
+    assert "Senior Advocate" in sent and "no web search" in sent and "trimmed" not in sent
+    assert len(sent) < len(ANALYSIS_SYSTEM)
+    assert "Senior Advocate" in ANALYSIS_SYSTEM and "BNSS 528" in ANALYSIS_SYSTEM and "Order XXXVII" in ANALYSIS_SYSTEM

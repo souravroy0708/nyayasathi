@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Try one case free · {{ app_name }}{% endblock %}
+{% block body_class %}landing public{% endblock %}
+{% block content %}
+{% set active = 'try' %}{% include "_public_nav.html" %}
+<main id="main" class="pub-wrap narrow">
+  <header class="pub-head">
+    <span class="kicker">Free trial · no account</span>
+    <h1>Try one case <em>free</em></h1>
+    <p class="pub-sub">Describe a matter in plain words and get the same two-sided analysis advocates get in the workspace. One free analysis per network. For more, uploads and follow-up chat, <a href="/register">create a free account</a>.</p>
+  </header>
+
+  {% if not trial_enabled %}
+  <div class="panel pub-off">
+    <h2>Live trial is not available right now</h2>
+    <p>The AI service is not configured or is resting. You can still read a complete sample analysis.</p>
+    <a class="btn primary" href="/sample">Read the sample analysis</a>
+  </div>
+  {% else %}
+  <form class="panel try-form" id="try-form" novalidate>
+    <div class="seg-row">
+      <span class="lbl">We act for</span>
+      <div class="seg" role="radiogroup" aria-label="We act for">
+        <label><input type="radio" name="side" value="complainant" checked> Complainant / victim</label>
+        <label><input type="radio" name="side" value="defence"> Accused / defence</label>
+      </div>
+    </div>
+    <div class="try-grid">
+      <label class="field"><span class="lbl">State <span class="opt">optional</span></span>
+        <select name="state"><option value="">Select state</option>{% for s in states %}<option>{{ s }}</option>{% endfor %}</select></label>
+      <label class="field"><span class="lbl">Offence or key date <span class="opt">optional</span></span>
+        <input type="date" name="offence_date"></label>
+    </div>
+    <label class="field"><span class="lbl">What happened</span>
+      <textarea name="narrative" id="try-narrative" rows="9" maxlength="{{ max_chars }}" required
+        placeholder="Example: In March 2026 my client lent Rs 2,00,000 to a neighbour by bank transfer. He repaid nothing and his cheque bounced on 2 December 2026. We have WhatsApp messages where he admits the loan."></textarea>
+      <span class="hint"><span id="try-count">0</span> / {{ max_chars }} characters · use invented names, no phone numbers or ID numbers</span>
+    </label>
+    <div class="try-error" id="try-error" role="alert" hidden></div>
+    <div class="try-actions">
+      <button class="btn primary lg" type="submit" id="try-btn">Analyse this case</button>
+      <a class="btn quiet" href="/sample">or read the sample first</a>
+    </div>
+    <p class="muted small try-note">Your text is sent to an AI provider for analysis and kept for up to 30 days so you can reopen the result. On free AI tiers the provider may use it to improve its products, so do not enter real client details. Not legal advice: an advocate must verify every section and judgment.</p>
+  </form>
+  {% endif %}
+</main>
+{% include "_org_footer.html" %}
+{% endblock %}
+{% block scripts %}<script src="/static/js/trial.js?v=1" defer></script>{% endblock %}

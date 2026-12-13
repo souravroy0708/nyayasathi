@@ -1,0 +1,10 @@
+<header class="nav" id="nav">
+  {% include "_logo.html" %}
+  <nav aria-label="Primary">
+    <div class="nav-links"><a href="/#features">Product</a><a href="/sample"{% if active == 'sample' %} aria-current="page"{% endif %}>Sample</a><a href="/try"{% if active == 'try' %} aria-current="page"{% endif %}>Try free</a><a href="{{ docs_url }}" target="_blank" rel="noopener">Docs</a><a href="{{ org.url }}" target="_blank" rel="noopener">{{ org.name }} <span aria-hidden="true">↗</span></a></div>
+    {% include "_theme_toggle.html" %}
+    {% if user %}<a href="/app" class="btn primary sm">Open workspace</a>{% else %}
+    <a href="/login" class="btn ghost sm">Log in</a>
+    <a href="/register" class="btn primary sm">Get started</a>{% endif %}
+  </nav>
+</header>

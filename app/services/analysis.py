@@ -58,6 +58,7 @@ def execute(matter: Matter, analysis: Analysis) -> None:
 
     result = llm.run(
         system=analysis_system_prompt(),
+        system_compact=analysis_system_prompt(compact=True),
         messages=[{"role": "user", "content": content}],
         max_tokens=settings.analysis_max_tokens,
         purpose="analysis",
@@ -87,7 +88,7 @@ def execute(matter: Matter, analysis: Analysis) -> None:
             verification["warnings"].insert(1, "Not read by the backup AI (images and scanned PDFs): "
                                             + ", ".join(result.skipped_files) + ".")
     elif result.search_unavailable:
-        verification["warnings"].insert(0, "Live web research was not available on your AI plan for this run, so no "
+        verification["warnings"].insert(0, "Live web research was not available for this run (the AI plan or the search tool refused it), so no "
                                            "authority could be checked against a source. Verify everything manually.")
     elif result.provider == "gemini":
         verification["warnings"].append("Gemini returns search results as Google redirect links, so citations are "

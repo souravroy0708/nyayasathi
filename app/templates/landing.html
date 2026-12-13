@@ -4,7 +4,7 @@
 <header class="nav" id="nav">
   {% include "_logo.html" %}
   <nav aria-label="Primary">
-    <div class="nav-links"><a href="#features">Product</a><a href="#how">How it works</a><a href="#trust">Trust</a><a href="{{ docs_url }}" target="_blank" rel="noopener">Docs</a><a href="{{ org.url }}" target="_blank" rel="noopener">{{ org.name }} <span aria-hidden="true">↗</span></a></div>
+    <div class="nav-links"><a href="#features">Product</a><a href="#see-it">Sample</a><a href="/try">Try free</a><a href="#trust">Trust</a><a href="{{ docs_url }}" target="_blank" rel="noopener">Docs</a><a href="{{ org.url }}" target="_blank" rel="noopener">{{ org.name }} <span aria-hidden="true">↗</span></a></div>
     {% include "_theme_toggle.html" %}
     <a href="/login" class="btn ghost sm">Log in</a>
     <a href="/register" class="btn primary sm">Get started</a>
@@ -19,8 +19,9 @@
     <div class="cta">
       <a href="/register" class="btn primary lg">Start your first matter
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      <a href="/login" class="btn ghost lg">I have an account</a>
+      <a href="/sample" class="btn ghost lg">See a sample analysis</a>
     </div>
+    <p class="hero-try">No account? <a href="/try">Try one case free</a> · Already registered? <a href="/login">Log in</a></p>
     <ul class="trust">
       <li><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4 4 10-10"/></svg>Old IPC/CrPC numbers shown alongside</li>
       <li><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4 4 10-10"/></svg>Citations verified at research time</li>
@@ -57,6 +58,39 @@
       </div>
     </div></div>
   </div>
+
+  <section class="section" id="see-it">
+    <div class="section-head">
+      <span class="kicker">See it before you sign up</span>
+      <h2>A full brief on a <em>sample</em> matter</h2>
+      <p>Read a complete analysis on a prepared case, or run one case of your own without creating an account.</p>
+    </div>
+    <div class="demo-grid">
+      <article class="panel demo-card">
+        <span class="chip teal">Sample · invented names</span>
+        <h3>{{ sample.title }}</h3>
+        <blockquote class="pub-quote">{{ sample.narrative[:330] }}…</blockquote>
+        <ul class="demo-points">
+          <li>Cheque-bounce route under NI Act s.138, with the notice deadline worked out (3 January 2027)</li>
+          <li>Summary suit under CPC Order XXXVII alongside, and why a cheating case is weak</li>
+          <li>Four arguments the other side will run, each answered</li>
+          <li>How to prove the WhatsApp chats and call recording (BSA s.63)</li>
+        </ul>
+        <a class="btn primary" href="/sample">Read the sample analysis</a>
+      </article>
+      <article class="panel demo-card">
+        <span class="chip violet">Free · no account</span>
+        <h3>Try one case of your own</h3>
+        <p>Describe a matter in plain words and get the same two-sided analysis: applicable law with old and new section numbers, the other side's case, your answers and a dated strategy.</p>
+        <ul class="demo-points">
+          <li>One free analysis per network, text only</li>
+          <li>No sign-up; use invented names</li>
+          <li>Create an account later to save it, attach documents and ask follow-ups</li>
+        </ul>
+        <a class="btn ghost" href="/try">Try one case free</a>
+      </article>
+    </div>
+  </section>
 
   <section class="section" id="features">
     <div class="section-head">

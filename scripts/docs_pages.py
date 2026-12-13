@@ -116,7 +116,7 @@ PAGES["index"] = {
     <h1>Your case, <em>both sides</em>, cited.</h1>
     <p>NyayaSathi turns a client's story, an FIR and a folder of screenshots into a structured case brief: the sections that apply, the other side's strongest case, your answer to each point, and a lawful strategy. Every authority is checked against a source retrieved during research.</p>
     <div class="ctas"><a class="btn primary" href="{LIVE_URL}" target="_blank" rel="noopener"><span class="live-dot" aria-hidden="true"></span>Open the live app</a><a class="btn secondary" href="demo.html">Try the interactive demo</a></div>
-    <p class="live-note">Live at <a href="{LIVE_URL}" target="_blank" rel="noopener">xentovia.pythonanywhere.com</a> · use test matters only, not real client data.</p>
+    <p class="live-note">Live at <a href="{LIVE_URL}" target="_blank" rel="noopener">xentovia.pythonanywhere.com</a> · <a href="{LIVE_URL}sample" target="_blank" rel="noopener">read a sample analysis</a> or <a href="{LIVE_URL}try" target="_blank" rel="noopener">try one case free</a>, no account needed · use test matters only.</p>
   </div>
   <div class="hero-shot"><img src="assets/img/workspace.webp" alt="NyayaSathi workspace with case details, attached FIR and the Analyse case button" width="1440" height="900" loading="eager"></div>
 </div></section>
@@ -182,7 +182,7 @@ PAGES["introduction"] = {
     "lede": "NyayaSathi is a case-analysis workspace for enrolled Indian advocates. It reads the client's story and documents and produces a structured, two-sided, cited brief for criminal matters under the BNS, BNSS and BSA.",
     "read": "6 min read",
     "body": f"""
-{callout("tip", f"<p><strong>Live app:</strong> <a href='{LIVE_URL}'>xentovia.pythonanywhere.com</a>. Create an account and try a test matter. Please don't enter real client data on this public instance.</p>")}
+{callout("tip", f"<p><strong>Live app:</strong> <a href='{LIVE_URL}'>xentovia.pythonanywhere.com</a>. Create an account and try a test matter, or without an account read the <a href='{LIVE_URL}sample'>sample analysis</a> or <a href='{LIVE_URL}try'>try one case free</a>. Please don't enter real client data on this public instance.</p>")}
 <h2>The problem</h2>
 <p>When a client calls about an FIR, the advocate must quickly answer four questions: which sections apply, how serious they are, what the other side will argue, and what to do first (bail, anticipatory bail, a reply, quashing). A junior or solo advocate can spend 4 to 10 hours on this first pass.</p>
 <p>Since <strong>1 July 2024</strong>, the Bharatiya Nyaya Sanhita, Bharatiya Nagarik Suraksha Sanhita and Bharatiya Sakshya Adhiniyam replaced the IPC, CrPC and Indian Evidence Act. Offences committed before that date are still governed by the IPC, so practitioners now work with two numbering systems at once.</p>
@@ -682,6 +682,7 @@ PAGES["deployment"] = {
 <tr><td><code>GROQ_API_KEY</code></td><td>empty</td><td>Free key from <a href="https://console.groq.com/keys">Groq</a> (no card). Beside another key it is the automatic backup when that provider is rate-limited or down</td></tr>
 <tr><td><code>GROQ_MODEL</code>, <code>GROQ_CHAT_MODEL</code></td><td><code>openai/gpt-oss-120b</code></td><td>Groq models for the backup</td></tr>
 <tr><td><code>GROQ_TOKENS_PER_MINUTE</code></td><td><code>8000</code></td><td>Groq plan limit; each backup request (prompt plus reply) is sized to fit</td></tr>
+<tr><td><code>TRIAL_ENABLED</code>, <code>TRIAL_RUNS_PER_IP</code>, <code>TRIAL_DAILY_LIMIT</code></td><td><code>true</code>, <code>1</code>, <code>30</code></td><td>Public free trial at <code>/try</code>: one analysis per visitor IP without an account, and a site-wide daily cap</td></tr>
 <tr><td><code>OUTBOUND_PROXY</code></td><td><code>auto</code></td><td>Proxy for AI calls. <code>auto</code> uses PythonAnywhere's <code>http://proxy.server:3128</code> when running there; or a URL, or <code>off</code></td></tr>
 <tr><td><code>AI_FALLBACK_ENABLED</code></td><td><code>true</code></td><td>Set <code>false</code> to show the main provider's error instead of using the backup</td></tr>
 <tr><td><code>ANTHROPIC_API_KEY</code></td><td>empty</td><td>Claude key. No key for either provider means demo mode</td></tr>
@@ -936,6 +937,26 @@ PAGES["changelog"] = {
     "lede": "Notable changes to NyayaSathi, newest first.",
     "read": "2 min read",
     "body": """
+<h2 id="v0-1-9">v0.1.9 · 14 December 2026</h2>
+<p><span class="badge info">Product</span></p>
+<ul>
+<li>Public sample analysis at <code>/sample</code>: a prepared matter (loan, bounced cheque, WhatsApp admissions, call recording) with the full two-sided brief, readable without an account</li>
+<li>Free trial at <code>/try</code>: one live analysis per visitor IP without an account, text only, with a site-wide daily cap; failed runs do not use up the trial and point to the sample</li>
+<li>Visitor IPs are stored only as salted hashes; trial data is deleted after 30 days</li>
+<li>Home page section "See it before you sign up", plus Sample and Try free in the menu</li>
+</ul>
+
+<h2 id="v0-1-8">v0.1.8 · 14 December 2026</h2>
+<p><span class="badge info">AI</span></p>
+<ul>
+<li>New analysis prompt (version 2026-12-14.1): the AI reasons as a Senior Advocate with 30+ years of High Court and Supreme Court practice</li>
+<li>Reads the file in counsel's order: chronology, then limitation, jurisdiction, forum and maintainability, then merits ingredient by ingredient, then the questions the bench will ask</li>
+<li>Covers civil remedies beside criminal ones: money and summary suits (Order XXXVII), attachment before judgment, Limitation Act deadlines, NI Act s.138, pre-institution mediation and writs; never criminalises a purely civil dispute</li>
+<li>Old and new law side by side (BNS/BNSS/BSA with IPC/CrPC/Evidence Act), BSA s.63 guidance for audio and other electronic evidence, and the latest position of law preferred</li>
+<li>Flags when the selected side ("We act for") does not match the facts</li>
+<li>Follow-up chat answers as senior counsel and drafts court-ready grounds, notices and applications; the backup model gets a short version of the same prompt</li>
+</ul>
+
 <h2 id="v0-1-7">v0.1.7 · 14 December 2026</h2>
 <p><span class="badge ok">Fix</span></p>
 <ul>
@@ -944,6 +965,7 @@ PAGES["changelog"] = {
 <li>Network and proxy failures count as "unavailable", so the backup AI takes over</li>
 <li>Unexpected errors now name the error type and job number for the server log</li>
 <li>Dates in the sidebar and analysis header show in your local time zone</li>
+<li>Fixed "Gemini returned no text (MALFORMED_FUNCTION_CALL)": when Gemini's search tool ends a turn without text, the app retries with search, then without search (labelled), then hands over to the Groq backup if set</li>
 <li>Error messages stay on screen until closed and have a Copy button; a failed analysis also leaves an error box (with time, matter and job number) above the case details</li>
 <li>Fixed "Gemini model not found": the default is now <code>gemini-3.8-flash</code>, and if the configured model is retired or not on your plan the app tries other current Flash models, then asks your key which models it can use, and remembers the one that works</li>
 <li>Fixed "Could not reach Gemini: [Errno 101] Network is unreachable" on PythonAnywhere: AI calls now go through its proxy automatically (<code>OUTBOUND_PROXY=auto</code>); <code>/healthz</code> reports it</li>

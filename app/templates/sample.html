@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_analysis_view.html" import render %}
+{% block title %}Sample analysis · {{ app_name }}{% endblock %}
+{% block body_class %}landing public{% endblock %}
+{% block content %}
+{% set active = 'sample' %}{% include "_public_nav.html" %}
+<main id="main" class="pub-wrap">
+  <header class="pub-head">
+    <span class="kicker">Sample analysis · no account needed</span>
+    <h1>See a full brief on a <em>real-world</em> matter</h1>
+    <p class="pub-sub">A prepared example with invented names: a loan, a bounced cheque, WhatsApp admissions and a call recording. This is exactly the structure NyayaSathi returns for your own matters.</p>
+    <div class="pub-cta"><a class="btn primary" href="/try">Try one case free</a><a class="btn ghost" href="/register">Create a free account</a></div>
+  </header>
+
+  <section class="panel pub-case" aria-labelledby="case-h">
+    <div class="pub-case-head"><h2 id="case-h">The matter as the advocate described it</h2><span class="chip teal">Acting for: {{ 'Defence' if case.side == 'defence' else 'Complainant' }}</span></div>
+    <h3 class="pub-case-title">{{ case.title }}</h3>
+    <div class="facts"><span>State: {{ case.state }}</span><span>Forum: {{ case.court_level }}</span><span>Dishonour: {{ case.offence_date }}</span><span>As of {{ as_of }}</span></div>
+    <blockquote class="pub-quote">{{ case.narrative }}</blockquote>
+  </section>
+
+  <div class="pub-result-head"><h2>NyayaSathi's analysis</h2><span class="muted small">{{ model_label }} · prompt version shown in live analyses</span></div>
+  {{ render(o, ver, side) }}
+
+  <div class="cta-band"><div class="cta-card">
+    <h2>Now try it on <em>your</em> facts</h2>
+    <p>One free analysis without an account. Text only, no uploads. Use invented names.</p>
+    <a href="/try" class="btn primary lg">Try one case free</a>
+  </div></div>
+</main>
+{% include "_org_footer.html" %}
+{% endblock %}

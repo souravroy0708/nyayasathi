@@ -63,6 +63,14 @@ class Settings(BaseSettings):
     # A job still "running" after this long is treated as interrupted (e.g. the server restarted).
     analysis_stale_minutes: int = 15
 
+    # Free trial without an account: one live analysis per visitor IP, text only, with a site-wide daily cap
+    # to protect the AI quota. Visitors can always read the fixed sample analysis at /sample.
+    trial_enabled: bool = True
+    trial_runs_per_ip: int = 1
+    trial_daily_limit: int = 30
+    trial_max_chars: int = 4000
+    trial_retention_days: int = 30
+
     # Outbound HTTP proxy for AI calls. "auto" uses PythonAnywhere's proxy (http://proxy.server:3128) when the app
     # runs there and no HTTPS_PROXY is set; free PythonAnywhere accounts can only reach the internet through it.
     # Or give a proxy URL, or "off".

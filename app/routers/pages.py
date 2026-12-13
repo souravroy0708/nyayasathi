@@ -30,7 +30,9 @@ def _ctx(request: Request, user: User | None = None) -> dict:
 def home(request: Request, user: User | None = Depends(get_optional_user)):
     if user:
         return RedirectResponse("/app", status_code=302)
-    return templates.TemplateResponse(request, "landing.html", _ctx(request))
+    from ..services.sample_case import SAMPLE_INPUT
+
+    return templates.TemplateResponse(request, "landing.html", {**_ctx(request), "sample": SAMPLE_INPUT})
 
 
 @router.get("/login")
