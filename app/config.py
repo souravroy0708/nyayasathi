@@ -63,6 +63,11 @@ class Settings(BaseSettings):
     # A job still "running" after this long is treated as interrupted (e.g. the server restarted).
     analysis_stale_minutes: int = 15
 
+    # Outbound HTTP proxy for AI calls. "auto" uses PythonAnywhere's proxy (http://proxy.server:3128) when the app
+    # runs there and no HTTPS_PROXY is set; free PythonAnywhere accounts can only reach the internet through it.
+    # Or give a proxy URL, or "off".
+    outbound_proxy: str = "auto"
+
     # AI provider: "auto" picks Anthropic if its key is set, then Gemini, then Groq, otherwise demo mode.
     ai_provider: str = "auto"  # auto | anthropic | gemini | groq
 

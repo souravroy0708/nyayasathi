@@ -111,6 +111,7 @@ All settings are environment variables (see `.env.example`):
 | `GROQ_MODEL` / `GROQ_CHAT_MODEL` | `openai/gpt-oss-120b` | Groq models |
 | `GROQ_TOKENS_PER_MINUTE` | `8000` | Groq plan limit; backup requests are sized to fit |
 | `AI_FALLBACK_ENABLED` | `true` | Turn the automatic backup off |
+| `OUTBOUND_PROXY` | `auto` | Proxy for AI calls; `auto` uses PythonAnywhere's `proxy.server:3128` when running there |
 | `ANTHROPIC_API_KEY` | empty | Claude key. No key for either provider = demo mode |
 | `ANALYSIS_MODEL` | `claude-opus-5-5` | Model for the full analysis |
 | `CHAT_MODEL` | `claude-sonnet-5-5` | Model for follow-up chat and JSON repair |

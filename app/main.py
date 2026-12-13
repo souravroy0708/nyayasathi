@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import BASE_DIR, get_settings
 from .database import init_db
+from .proxy import configure_outbound_proxy
 from .routers import auth, matters, pages
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -15,6 +16,9 @@ settings = get_settings()
 
 if settings.environment == "production" and settings.secret_key.startswith("change-me"):
     raise RuntimeError("Set a strong SECRET_KEY before running in production.")
+
+# Before any AI client is created: route outbound calls through PythonAnywhere's proxy when running there.
+OUTBOUND_PROXY = configure_outbound_proxy(settings.outbound_proxy)
 
 # Prepare storage at import time (idempotent). WSGI adapters such as a2wsgi don't run ASGI lifespan events.
 init_db()
@@ -59,6 +63,7 @@ async def unhandled(request: Request, exc: Exception):  # pragma: no cover
 def healthz():
     return {"status": "ok", "demo_mode": settings.demo_mode, "provider": settings.provider,
             "analysis_model": settings.model_for("analysis"), "fallback": settings.fallback_provider,
+            "outbound_proxy": bool(OUTBOUND_PROXY),
             "fallback_model": settings.model_for_provider(settings.fallback_provider, "analysis")
             if settings.fallback_provider != "none" else None}
 

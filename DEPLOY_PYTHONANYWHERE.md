@@ -188,6 +188,7 @@ Logs (Files tab, or `tail -f` in a console):
 | `No PythonAnywhere API token found` | Create the token (Account → API Token), then open a **new** Bash console. |
 | `pa website create` says ASGI sites aren't available for your account | ASGI hosting is in beta. Use **Send feedback** on PythonAnywhere to ask for access, or upgrade your plan. |
 | `/healthz` shows `"demo_mode": true` | Put a key in `~/nyayasathi/.env` (`GEMINI_API_KEY=...` or `ANTHROPIC_API_KEY=...`), then `pa website reload`. |
+| "Could not reach Gemini: [Errno 101] Network is unreachable" | The website process is not using PythonAnywhere's proxy. Update to the latest code (it sets `http://proxy.server:3128` automatically; `/healthz` shows `"outbound_proxy": true`). If it persists, add `OUTBOUND_PROXY=http://proxy.server:3128` to `.env` and reload. |
 | "Gemini's free-tier limit was reached" | Free Gemini keys allow a limited number of requests per minute and per day. Add a free Groq key (`set_key.sh GROQ_API_KEY`) so the backup takes over, wait, or add billing in Google AI Studio. |
 | Analysis starts with "BACKUP AI: … on Groq" | Gemini hit its limit and the free backup answered. It has no web search, so it is shorter and unverified. Run it again later for a full analysis. |
 | "Live web research was not available on your AI plan" | Your Gemini project has no Google Search grounding quota left. The analysis still ran but nothing could be checked against a source. |

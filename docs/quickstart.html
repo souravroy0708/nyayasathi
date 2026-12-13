@@ -88,6 +88,7 @@ pytest -q</code></pre>
 <thead><tr><th>Symptom</th><th>Cause and fix</th></tr></thead>
 <tbody>
 <tr><td>“The Anthropic API key is invalid” / “The Gemini API key is invalid”</td><td>Check the key in <code>.env</code> and restart the server.</td></tr>
+<tr><td>“Could not reach Gemini: [Errno 101] Network is unreachable”</td><td>On PythonAnywhere the app must use its proxy. The latest code does this automatically (<code>/healthz</code> shows <code>"outbound_proxy": true</code>); otherwise set <code>OUTBOUND_PROXY=http://proxy.server:3128</code>.</td></tr>
 <tr><td>“Gemini's free-tier limit was reached”</td><td>Free keys allow a limited number of requests per minute and per day. Add a free <code>GROQ_API_KEY</code> so the backup AI takes over, wait, or enable billing in Google AI Studio.</td></tr>
 <tr><td>“BACKUP AI: … made by openai/gpt-oss-120b on Groq”</td><td>The main provider hit its limit, so the free Groq backup answered. It has no web search, so the analysis is shorter and unverified. Run it again later for a full researched analysis.</td></tr>
 <tr><td>Analysis fails with a provider error</td><td>The AI provider rejected or rate-limited the request. The message says which; wait a minute and re-run.</td></tr>

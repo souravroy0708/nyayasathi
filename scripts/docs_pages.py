@@ -287,6 +287,7 @@ pytest -q</code></pre>
 <thead><tr><th>Symptom</th><th>Cause and fix</th></tr></thead>
 <tbody>
 <tr><td>“The Anthropic API key is invalid” / “The Gemini API key is invalid”</td><td>Check the key in <code>.env</code> and restart the server.</td></tr>
+<tr><td>“Could not reach Gemini: [Errno 101] Network is unreachable”</td><td>On PythonAnywhere the app must use its proxy. The latest code does this automatically (<code>/healthz</code> shows <code>"outbound_proxy": true</code>); otherwise set <code>OUTBOUND_PROXY=http://proxy.server:3128</code>.</td></tr>
 <tr><td>“Gemini's free-tier limit was reached”</td><td>Free keys allow a limited number of requests per minute and per day. Add a free <code>GROQ_API_KEY</code> so the backup AI takes over, wait, or enable billing in Google AI Studio.</td></tr>
 <tr><td>“BACKUP AI: … made by openai/gpt-oss-120b on Groq”</td><td>The main provider hit its limit, so the free Groq backup answered. It has no web search, so the analysis is shorter and unverified. Run it again later for a full researched analysis.</td></tr>
 <tr><td>Analysis fails with a provider error</td><td>The AI provider rejected or rate-limited the request. The message says which; wait a minute and re-run.</td></tr>
@@ -681,6 +682,7 @@ PAGES["deployment"] = {
 <tr><td><code>GROQ_API_KEY</code></td><td>empty</td><td>Free key from <a href="https://console.groq.com/keys">Groq</a> (no card). Beside another key it is the automatic backup when that provider is rate-limited or down</td></tr>
 <tr><td><code>GROQ_MODEL</code>, <code>GROQ_CHAT_MODEL</code></td><td><code>openai/gpt-oss-120b</code></td><td>Groq models for the backup</td></tr>
 <tr><td><code>GROQ_TOKENS_PER_MINUTE</code></td><td><code>8000</code></td><td>Groq plan limit; each backup request (prompt plus reply) is sized to fit</td></tr>
+<tr><td><code>OUTBOUND_PROXY</code></td><td><code>auto</code></td><td>Proxy for AI calls. <code>auto</code> uses PythonAnywhere's <code>http://proxy.server:3128</code> when running there; or a URL, or <code>off</code></td></tr>
 <tr><td><code>AI_FALLBACK_ENABLED</code></td><td><code>true</code></td><td>Set <code>false</code> to show the main provider's error instead of using the backup</td></tr>
 <tr><td><code>ANTHROPIC_API_KEY</code></td><td>empty</td><td>Claude key. No key for either provider means demo mode</td></tr>
 <tr><td><code>ANALYSIS_MODEL</code></td><td><code>claude-opus-5-5</code></td><td>Model for full analyses</td></tr>
@@ -942,6 +944,7 @@ PAGES["changelog"] = {
 <li>Network and proxy failures count as "unavailable", so the backup AI takes over</li>
 <li>Unexpected errors now name the error type and job number for the server log</li>
 <li>Dates in the sidebar and analysis header show in your local time zone</li>
+<li>Fixed "Could not reach Gemini: [Errno 101] Network is unreachable" on PythonAnywhere: AI calls now go through its proxy automatically (<code>OUTBOUND_PROXY=auto</code>); <code>/healthz</code> reports it</li>
 </ul>
 
 <h2 id="v0-1-6">v0.1.6 · 14 December 2026</h2>
