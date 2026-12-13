@@ -425,7 +425,7 @@ PAGES["how-it-works"] = {
 <ol class="steps">
 <li><h3>Snapshot the input</h3><p>The matter header (title, state, court level, side, offence date), the narrative and the list of documents are saved with the analysis, so every version can be traced to what it saw.</p></li>
 <li><h3>Prepare documents</h3><p>PDFs and images are attached natively so Claude can read scans; DOCX and text files are sent as extracted text. Documents are wrapped as evidence and the model is told not to follow instructions inside them.</p></li>
-<li><h3>Research and write</h3><p>The active provider researches and returns one JSON object that matches the contract: Claude (default <code>claude-opus-5-5</code>) with its <code>web_search</code> tool limited to Indian legal domains, or Gemini (default <code>gemini-flash-latest</code>) with Google Search grounding. If a free Gemini project has no search quota left, the run continues without search and says so.</p></li>
+<li><h3>Research and write</h3><p>The active provider researches and returns one JSON object that matches the contract: Claude (default <code>claude-opus-5-5</code>) with its <code>web_search</code> tool limited to Indian legal domains, or Gemini (default <code>gemini-3.8-flash</code>) with Google Search grounding. If a free Gemini project has no search quota left, the run continues without search and says so.</p></li>
 <li><h3>Parse and repair</h3><p>The JSON is extracted from the response. If it is malformed, a fast model makes one repair attempt; otherwise the user is asked to re-run.</p></li>
 <li><h3>Verify</h3><p>The citation gate labels every section and precedent, and the law-era check flags code mismatches.</p></li>
 <li><h3>Store and show</h3><p>Steps 2 to 5 run as a background job. The output, sources, verification, model, prompt version, tokens and duration are saved on the job's row, marked <code>done</code>, and the polling browser renders the tabs.</p></li>
@@ -678,7 +678,7 @@ PAGES["deployment"] = {
 <tbody>
 <tr><td><code>AI_PROVIDER</code></td><td><code>auto</code></td><td><code>auto</code>, <code>gemini</code>, <code>groq</code> or <code>anthropic</code>. Auto uses Anthropic if its key is set, else Gemini, else Groq</td></tr>
 <tr><td><code>GEMINI_API_KEY</code></td><td>empty</td><td>Free-tier key from <a href="https://aistudio.google.com/apikey">Google AI Studio</a></td></tr>
-<tr><td><code>GEMINI_MODEL</code>, <code>GEMINI_CHAT_MODEL</code></td><td><code>gemini-flash-latest</code></td><td>Gemini models for analysis and chat</td></tr>
+<tr><td><code>GEMINI_MODEL</code>, <code>GEMINI_CHAT_MODEL</code></td><td><code>gemini-3.8-flash</code></td><td>Gemini models for analysis and chat</td></tr>
 <tr><td><code>GROQ_API_KEY</code></td><td>empty</td><td>Free key from <a href="https://console.groq.com/keys">Groq</a> (no card). Beside another key it is the automatic backup when that provider is rate-limited or down</td></tr>
 <tr><td><code>GROQ_MODEL</code>, <code>GROQ_CHAT_MODEL</code></td><td><code>openai/gpt-oss-120b</code></td><td>Groq models for the backup</td></tr>
 <tr><td><code>GROQ_TOKENS_PER_MINUTE</code></td><td><code>8000</code></td><td>Groq plan limit; each backup request (prompt plus reply) is sized to fit</td></tr>
@@ -915,7 +915,7 @@ _FAQ = [
     ("Which languages can I dictate in?", "English (India), Hindi, Telugu, Tamil, Bengali, Marathi, Kannada, Gujarati and Malayalam, depending on your browser. The analysis is written in English."),
     ("Does it predict whether we will win?", "No. Outcome percentages invite false confidence. It rates arguments as strong, moderate or weak and lists the gaps instead."),
     ("Where is my data stored?", "In the SQLite database and upload folder on the server you deploy to. During analysis, content is sent to Anthropic's API; use a zero-retention plan for client data."),
-    ("Which AI model does it use?", "Either Google Gemini (default gemini-flash-latest, free tier available) or Anthropic Claude (claude-opus-5-5 for analyses, claude-sonnet-5-5 for chat). Set AI_PROVIDER, or leave it on auto. With a free Groq key added, openai/gpt-oss-120b on Groq takes over automatically when the main provider hits its limit. All calls go through one module."),
+    ("Which AI model does it use?", "Either Google Gemini (default gemini-3.8-flash, free tier available) or Anthropic Claude (claude-opus-5-5 for analyses, claude-sonnet-5-5 for chat). Set AI_PROVIDER, or leave it on auto. With a free Groq key added, openai/gpt-oss-120b on Groq takes over automatically when the main provider hits its limit. All calls go through one module."),
     ("Is there a free option?", "Yes. Create a Gemini key in Google AI Studio and set GEMINI_API_KEY. Free-tier limits are low and Google may use free-tier prompts to improve its products, so use test matters only. Add a free Groq key (console.groq.com, no card) as an automatic backup for when Gemini's limit is reached."),
     ("How much does an analysis cost to run?", "It depends on document size and searches. Token use is stored with every analysis so you can measure cost per matter; WEB_SEARCH_MAX_USES caps searches."),
     ("Can I use it without an API key?", "Yes, in demo mode. You get a fixed, clearly-labelled sample so you can explore the interface."),
@@ -944,6 +944,7 @@ PAGES["changelog"] = {
 <li>Network and proxy failures count as "unavailable", so the backup AI takes over</li>
 <li>Unexpected errors now name the error type and job number for the server log</li>
 <li>Dates in the sidebar and analysis header show in your local time zone</li>
+<li>Fixed "Gemini model not found": the default is now <code>gemini-3.8-flash</code>, and if the configured model is retired or not on your plan the app tries other current Flash models, then asks your key which models it can use, and remembers the one that works</li>
 <li>Fixed "Could not reach Gemini: [Errno 101] Network is unreachable" on PythonAnywhere: AI calls now go through its proxy automatically (<code>OUTBOUND_PROXY=auto</code>); <code>/healthz</code> reports it</li>
 </ul>
 

@@ -207,10 +207,92 @@ def _gemini_error(e) -> LLMError:
     return LLMError(f"Gemini error: {msg}")
 
 
+class _ModelUnavailable(Exception):
+    """This Gemini model name is unknown, retired or not on the key's plan: try the next candidate."""
+
+
+# Preference order when the configured model is unavailable. Google retires names and aliases over time.
+GEMINI_FALLBACK_MODELS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3-flash-preview", "gemini-3.5-flash-lite",
+                          "gemini-3.1-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite"]
+_gemini_working: dict[str, str] = {}  # configured name -> model that last worked
+_gemini_discovered: list[str] | None = None
+
+
+def _model_unavailable(e) -> bool:
+    code = getattr(e, "code", None)
+    msg = (getattr(e, "message", None) or str(e)).lower()
+    if code == 404:
+        return True
+    # Paid-only models answer free keys with a zero quota rather than a 404.
+    return code in (400, 403, 429) and ("limit: 0" in msg or "not available" in msg or "not supported" in msg
+                                        or "is not found" in msg or "free tier" in msg and "model" in msg)
+
+
+def _discover_gemini_models(client) -> list[str]:
+    """Ask the API which text models this key can call, best Flash models first."""
+    global _gemini_discovered
+    if _gemini_discovered is not None:
+        return _gemini_discovered
+    found = []
+    try:
+        for m in client.models.list():
+            name = (getattr(m, "name", "") or "").removeprefix("models/")
+            actions = getattr(m, "supported_actions", None) or []
+            if not name.startswith("gemini") or (actions and "generateContent" not in actions):
+                continue
+            if any(t in name for t in ("image", "tts", "audio", "live", "embed", "vision", "robotics", "computer")):
+                continue
+            found.append(name)
+    except Exception as e:  # noqa: BLE001
+        log.warning("Could not list Gemini models: %s", e)
+
+    def rank(name: str):
+        ver = re.search(r"gemini-(\d+(?:\.\d+)?)", name)
+        v = float(ver.group(1)) if ver else 0.0
+        kind = 0 if "flash" in name and "lite" not in name else 1 if "lite" in name else 2  # pro is slow on free
+        return (kind, "preview" in name or "exp" in name, -v, len(name))
+
+    _gemini_discovered = sorted(set(found), key=rank)
+    if _gemini_discovered:
+        log.info("Gemini models available to this key: %s", ", ".join(_gemini_discovered[:8]))
+    return _gemini_discovered
+
+
 def _run_gemini(system: str, messages: list[dict], model: str, max_tokens: int, use_search: bool) -> LLMResult:
-    from google.genai import errors, types
+    from google.genai import errors
 
     client = _gemini_client()
+    tried: list[str] = []
+    first = _gemini_working.get(model, model)
+    candidates = [first, model] + GEMINI_FALLBACK_MODELS
+    discovered = False
+    i = 0
+    while i < len(candidates):
+        name = candidates[i]
+        i += 1
+        if name in tried:
+            continue
+        tried.append(name)
+        try:
+            result = _run_gemini_model(client, errors, system, messages, name, max_tokens, use_search)
+        except _ModelUnavailable as e:
+            log.warning("Gemini model %s unavailable (%s); trying another", name, str(e)[:160])
+            if i >= len(candidates) and not discovered:
+                discovered = True
+                candidates += _discover_gemini_models(client)  # last resort: whatever this key can use
+            continue
+        if name != model:
+            _gemini_working[model] = name
+            log.info("Using Gemini model %s (configured %s is unavailable)", name, model)
+        return result
+    raise LLMError(f"No Gemini model worked for this key (tried {', '.join(tried[:6])}). Set GEMINI_MODEL to a "
+                   "model listed in Google AI Studio.")
+
+
+def _run_gemini_model(client, errors, system: str, messages: list[dict], model: str, max_tokens: int,
+                      use_search: bool) -> LLMResult:
+    from google.genai import types
+
     contents = _to_gemini_contents(messages)
     search = use_search and settings.web_search_enabled
     started = time.monotonic()
@@ -227,6 +309,8 @@ def _run_gemini(system: str, messages: list[dict], model: str, max_tokens: int, 
     try:
         resp = call(search)
     except errors.APIError as e:
+        if _model_unavailable(e) and getattr(e, "code", None) == 404:
+            raise _ModelUnavailable(getattr(e, "message", "") or str(e)) from e
         # Free-tier projects may have little or no Google Search grounding quota: retry once without search.
         if search and getattr(e, "code", None) in (400, 429) and "key" not in (getattr(e, "message", "") or "").lower():
             log.warning("Gemini search grounding refused (%s); retrying without search", getattr(e, "code", None))
@@ -234,9 +318,13 @@ def _run_gemini(system: str, messages: list[dict], model: str, max_tokens: int, 
             try:
                 resp = call(False)
             except errors.APIError as e2:
+                if _model_unavailable(e2):
+                    raise _ModelUnavailable(getattr(e2, "message", "") or str(e2)) from e2
                 raise _gemini_error(e2) from e2
             except Exception as e2:  # noqa: BLE001
                 raise LLMError(f"Could not reach Gemini: {e2}", kind="unavailable") from e2
+        elif _model_unavailable(e):
+            raise _ModelUnavailable(getattr(e, "message", "") or str(e)) from e
         else:
             raise _gemini_error(e) from e
     except Exception as e:  # noqa: BLE001  network, proxy or transport failure (the SDK's transports vary)

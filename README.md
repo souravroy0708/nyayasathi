@@ -106,7 +106,7 @@ All settings are environment variables (see `.env.example`):
 | --- | --- | --- |
 | `AI_PROVIDER` | `auto` | `auto`, `gemini`, `groq` or `anthropic`. Auto uses Anthropic if its key is set, else Gemini, else Groq |
 | `GEMINI_API_KEY` | empty | Free-tier key from Google AI Studio |
-| `GEMINI_MODEL` / `GEMINI_CHAT_MODEL` | `gemini-flash-latest` | Gemini models for analysis and chat |
+| `GEMINI_MODEL` / `GEMINI_CHAT_MODEL` | `gemini-3.8-flash` | Gemini models for analysis and chat |
 | `GROQ_API_KEY` | empty | Free Groq key; automatic backup when the main provider is rate-limited or down |
 | `GROQ_MODEL` / `GROQ_CHAT_MODEL` | `openai/gpt-oss-120b` | Groq models |
 | `GROQ_TOKENS_PER_MINUTE` | `8000` | Groq plan limit; backup requests are sized to fit |

@@ -78,8 +78,8 @@ class Settings(BaseSettings):
 
     # Google Gemini (has a free tier: create a key at https://aistudio.google.com/apikey)
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-flash-latest"
-    gemini_chat_model: str = "gemini-flash-latest"
+    gemini_model: str = "gemini-3.8-flash"
+    gemini_chat_model: str = "gemini-3.8-flash"
 
     # Groq (free tier, no card: https://console.groq.com/keys). With a Groq key set alongside another provider,
     # Groq becomes the automatic fallback when that provider hits its rate limit or is unavailable.

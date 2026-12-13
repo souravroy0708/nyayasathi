@@ -43,7 +43,7 @@
 <tbody>
 <tr><td><code>AI_PROVIDER</code></td><td><code>auto</code></td><td><code>auto</code>, <code>gemini</code>, <code>groq</code> or <code>anthropic</code>. Auto uses Anthropic if its key is set, else Gemini, else Groq</td></tr>
 <tr><td><code>GEMINI_API_KEY</code></td><td>empty</td><td>Free-tier key from <a href="https://aistudio.google.com/apikey">Google AI Studio</a></td></tr>
-<tr><td><code>GEMINI_MODEL</code>, <code>GEMINI_CHAT_MODEL</code></td><td><code>gemini-flash-latest</code></td><td>Gemini models for analysis and chat</td></tr>
+<tr><td><code>GEMINI_MODEL</code>, <code>GEMINI_CHAT_MODEL</code></td><td><code>gemini-3.8-flash</code></td><td>Gemini models for analysis and chat</td></tr>
 <tr><td><code>GROQ_API_KEY</code></td><td>empty</td><td>Free key from <a href="https://console.groq.com/keys">Groq</a> (no card). Beside another key it is the automatic backup when that provider is rate-limited or down</td></tr>
 <tr><td><code>GROQ_MODEL</code>, <code>GROQ_CHAT_MODEL</code></td><td><code>openai/gpt-oss-120b</code></td><td>Groq models for the backup</td></tr>
 <tr><td><code>GROQ_TOKENS_PER_MINUTE</code></td><td><code>8000</code></td><td>Groq plan limit; each backup request (prompt plus reply) is sized to fit</td></tr>

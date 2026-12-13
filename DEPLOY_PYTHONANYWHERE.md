@@ -95,7 +95,7 @@ Check the deployment:
 
 ```bash
 curl https://<username>.pythonanywhere.com/healthz
-# {"status":"ok","demo_mode":false,"provider":"gemini","analysis_model":"gemini-flash-latest"}
+# {"status":"ok","demo_mode":false,"provider":"gemini","analysis_model":"gemini-3.8-flash"}
 ```
 
 `"demo_mode": true` means the API key is missing; see Troubleshooting.

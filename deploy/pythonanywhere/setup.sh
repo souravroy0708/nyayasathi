@@ -66,8 +66,8 @@ if [ ! -f "$ENV_FILE" ]; then
   cat > "$ENV_FILE" <<EOF
 AI_PROVIDER=auto
 GEMINI_API_KEY=${GEMINI_KEY}
-GEMINI_MODEL=gemini-flash-latest
-GEMINI_CHAT_MODEL=gemini-flash-latest
+GEMINI_MODEL=gemini-3.8-flash
+GEMINI_CHAT_MODEL=gemini-3.8-flash
 GROQ_API_KEY=${GROQ_KEY}
 GROQ_MODEL=openai/gpt-oss-120b
 AI_FALLBACK_ENABLED=true
