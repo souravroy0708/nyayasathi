@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from docs_pages import PAGES, REPO_URL, SITE_NAME  # noqa: E402
+from docs_pages import LIVE_URL, PAGES, REPO_URL, SITE_NAME  # noqa: E402
 
 NAV = [
     ("Get started", ["introduction", "quickstart"]),
@@ -72,6 +72,7 @@ def header(active: str) -> str:
   <button class="search-btn" id="search-btn" aria-label="Search docs">{ICON['search']}<span>Search docs</span><kbd>/</kbd></button>
   <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode" title="Toggle dark mode">{ICON['theme']}</button>
   <a class="icon-btn gh-link" href="{REPO_URL}" aria-label="GitHub repository" title="GitHub">{ICON['github']}</a>
+  <a class="btn primary sm live-btn" href="{LIVE_URL}" target="_blank" rel="noopener"><span class="live-dot" aria-hidden="true"></span>Live app</a>
 </header>
 """
 
@@ -95,7 +96,7 @@ SEARCH_DIALOG = """<div class="search-dialog" id="search-dialog" hidden role="di
 
 FOOTER = f"""<footer class="site-footer"><div class="inner">
   <div><strong>{SITE_NAME}</strong> · AI case analysis for Indian advocates.<br>Not legal advice. Advocates must verify every authority before relying on it.</div>
-  <nav><a href="introduction.html">Introduction</a><a href="demo.html">Demo</a><a href="api.html">API</a><a href="security.html">Security</a><a href="changelog.html">Changelog</a><a href="{REPO_URL}">GitHub</a></nav>
+  <nav><a href="{LIVE_URL}">Live app</a><a href="introduction.html">Introduction</a><a href="demo.html">Demo</a><a href="api.html">API</a><a href="security.html">Security</a><a href="changelog.html">Changelog</a><a href="{REPO_URL}">GitHub</a></nav>
 </div></footer>"""
 
 
@@ -188,7 +189,7 @@ def search_index() -> list[dict]:
 
 
 def main() -> None:
-    version = "2"  # bump to bust browser caches after changing CSS/JS
+    version = "3"  # bump to bust browser caches after changing CSS/JS
     DOCS.mkdir(exist_ok=True)
     (DOCS / ".nojekyll").write_text("")
     for slug in PAGES:

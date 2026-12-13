@@ -1,6 +1,10 @@
 # NyayaSathi
 
-**Two-sided, cited case analysis for Indian advocates.** An advocate tells the client's story (type, dictate, paste) and drops in the FIR, notices, PDFs and screenshots. NyayaSathi uses Claude, with live legal research, to produce:
+**Live app: [xentovia.pythonanywhere.com](https://xentovia.pythonanywhere.com/)** · **Docs: [souravroy0708.github.io/nyayasathi](https://souravroy0708.github.io/nyayasathi/)** · [Interactive demo](https://souravroy0708.github.io/nyayasathi/demo.html)
+
+> The live app is a public demo instance. Use made-up test matters only, never real client data.
+
+**Two-sided, cited case analysis for Indian advocates.** An advocate tells the client's story (type, dictate, paste) and drops in the FIR, notices, PDFs and screenshots. NyayaSathi uses Google Gemini (free tier) or Anthropic Claude, with live legal research, to produce:
 
 1. Case snapshot and which law applies (BNS/BNSS/BSA or IPC/CrPC/Evidence Act, by offence date)
 2. Applicable sections with ingredients, punishment, cognizable/bailable/compoundable, and the old IPC/CrPC equivalent

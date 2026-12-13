@@ -5,6 +5,7 @@ Change REPO_URL to your GitHub repository, then run:  python scripts/build_docs.
 
 SITE_NAME = "NyayaSathi"
 REPO_URL = "https://github.com/souravroy0708/nyayasathi"
+LIVE_URL = "https://xentovia.pythonanywhere.com/"
 
 I_NOTE = '<svg class="ci" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
 I_WARN = '<svg class="ci" viewBox="0 0 24 24"><path d="M12 3l10 18H2z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M12 10v5M12 18v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
@@ -107,7 +108,8 @@ PAGES["index"] = {
     <span class="eyebrow">For enrolled advocates · BNS · BNSS · BSA</span>
     <h1>Your case, <em>both sides</em>, cited.</h1>
     <p>NyayaSathi turns a client's story, an FIR and a folder of screenshots into a structured case brief: the sections that apply, the other side's strongest case, your answer to each point, and a lawful strategy. Every authority is checked against a source retrieved during research.</p>
-    <div class="ctas"><a class="btn primary" href="demo.html">Try the interactive demo</a><a class="btn secondary" href="quickstart.html">Run it in 5 minutes</a></div>
+    <div class="ctas"><a class="btn primary" href="{LIVE_URL}" target="_blank" rel="noopener"><span class="live-dot" aria-hidden="true"></span>Open the live app</a><a class="btn secondary" href="demo.html">Try the interactive demo</a></div>
+    <p class="live-note">Live at <a href="{LIVE_URL}" target="_blank" rel="noopener">xentovia.pythonanywhere.com</a> · use test matters only, not real client data.</p>
   </div>
   <div class="hero-shot"><img src="assets/img/workspace.webp" alt="NyayaSathi workspace with case details, attached FIR and the Analyse case button" width="1440" height="900" loading="eager"></div>
 </div></section>
@@ -158,9 +160,9 @@ PAGES["index"] = {
 
 <section class="section"><div class="inner">
   <div class="cta-band">
-    <h2>See a full analysis without installing anything</h2>
-    <p>The interactive demo walks through three sample matters, including one where the IPC still applies, with every tab of the real output.</p>
-    <a class="btn secondary" href="demo.html">Open the demo</a>
+    <h2>Try it now, nothing to install</h2>
+    <p>Create an account on the live app and analyse a test matter, or walk through three sample matters in the interactive demo.</p>
+    <a class="btn secondary" href="{LIVE_URL}" target="_blank" rel="noopener">Open the live app</a> <a class="btn secondary" href="demo.html" style="background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)">Interactive demo</a>
   </div>
 </div></section>
 """,
@@ -173,6 +175,7 @@ PAGES["introduction"] = {
     "lede": "NyayaSathi is a case-analysis workspace for enrolled Indian advocates. It reads the client's story and documents and produces a structured, two-sided, cited brief for criminal matters under the BNS, BNSS and BSA.",
     "read": "6 min read",
     "body": f"""
+{callout("tip", f"<p><strong>Live app:</strong> <a href='{LIVE_URL}'>xentovia.pythonanywhere.com</a>. Create an account and try a test matter. Please don't enter real client data on this public instance.</p>")}
 <h2>The problem</h2>
 <p>When a client calls about an FIR, the advocate must quickly answer four questions: which sections apply, how serious they are, what the other side will argue, and what to do first (bail, anticipatory bail, a reply, quashing). A junior or solo advocate can spend 4 to 10 hours on this first pass.</p>
 <p>Since <strong>1 July 2024</strong>, the Bharatiya Nyaya Sanhita, Bharatiya Nagarik Suraksha Sanhita and Bharatiya Sakshya Adhiniyam replaced the IPC, CrPC and Indian Evidence Act. Offences committed before that date are still governed by the IPC, so practitioners now work with two numbering systems at once.</p>
@@ -223,9 +226,13 @@ PAGES["introduction"] = {
 PAGES["quickstart"] = {
     "nav": "Quickstart", "title": "Quickstart",
     "desc": "Install and run NyayaSathi locally in five minutes with Python, FastAPI and an Anthropic API key, or in demo mode without a key.",
-    "lede": "Run NyayaSathi on your laptop in about five minutes. You need Python 3.11 or newer. An Anthropic API key turns on real analysis; without one the app runs in demo mode.",
+    "lede": "Use the hosted app straight away, or run NyayaSathi on your laptop in about five minutes with Python 3.11 or newer.",
     "read": "4 min read",
     "body": f"""
+<h2>Use the hosted app</h2>
+<p>The quickest way to try NyayaSathi is the live instance: <a href="{LIVE_URL}" target="_blank" rel="noopener"><strong>xentovia.pythonanywhere.com</strong></a>. Create an account, start a matter and run an analysis. Use made-up test matters only; it is a public demo instance.</p>
+<p><a class="btn primary" href="{LIVE_URL}" target="_blank" rel="noopener"><span class="live-dot" aria-hidden="true"></span>Open the live app</a></p>
+
 <h2>Prerequisites</h2>
 <ul>
 <li>Python 3.11+ and Git</li>
@@ -386,7 +393,7 @@ PAGES["demo"] = {
 <tr><td>Sample citation badges</td><td>Badges computed by <code>verifier.py</code> from the sources actually retrieved</td></tr>
 <tr><td>JSON tab</td><td>The contract in <code>output</code> of <code>GET /api/analyses/{{id}}</code> once the job is done</td></tr>
 </tbody></table></div>
-<p><a class="btn primary" href="quickstart.html">Run the real app</a> <a class="btn secondary" href="how-it-works.html">How the analysis works</a></p>
+<p><a class="btn primary" href="{LIVE_URL}" target="_blank" rel="noopener"><span class="live-dot" aria-hidden="true"></span>Open the live app</a> <a class="btn secondary" href="quickstart.html">Run it yourself</a> <a class="btn secondary" href="how-it-works.html">How the analysis works</a></p>
 """,
 }
 
@@ -676,6 +683,9 @@ PAGES["deployment"] = {
 <p>Generate a secret with:</p>
 <pre><span class="lang">bash</span><code>python -c "import secrets; print(secrets.token_urlsafe(48))"</code></pre>
 
+<h2>Live instance</h2>
+<p>The reference deployment runs on PythonAnywhere at <a href="{LIVE_URL}" target="_blank" rel="noopener">xentovia.pythonanywhere.com</a>. Its health check is at <a href="{LIVE_URL}healthz" target="_blank" rel="noopener"><code>/healthz</code></a>.</p>
+
 <h2>PythonAnywhere</h2>
 <p>FastAPI runs on PythonAnywhere's ASGI hosting (beta), set up from a Bash console with the <code>pa</code> tool. Two scripts in <code>deploy/pythonanywhere/</code> do the work. The full guide is <a href="{REPO_URL}/blob/main/DEPLOY_PYTHONANYWHERE.md">DEPLOY_PYTHONANYWHERE.md</a>.</p>
 <ol class="steps">
@@ -907,6 +917,13 @@ PAGES["changelog"] = {
     "lede": "Notable changes to NyayaSathi, newest first.",
     "read": "2 min read",
     "body": """
+<h2 id="v0-1-3">v0.1.3 · 14 December 2026</h2>
+<p><span class="badge ok">Live</span></p>
+<ul>
+<li>Live app on PythonAnywhere: <a href="https://xentovia.pythonanywhere.com/">xentovia.pythonanywhere.com</a>, linked from every docs page</li>
+<li>Premium redesign of the app: new design system, self-hosted fonts, split-screen sign-in, new landing page and workspace</li>
+</ul>
+
 <h2 id="v0-1-2">v0.1.2 · 14 December 2026</h2>
 <p><span class="badge info">AI providers</span></p>
 <ul>
