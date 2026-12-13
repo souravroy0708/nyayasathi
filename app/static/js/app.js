@@ -61,7 +61,9 @@
   }
 
   const fmtDate = (iso) => {
-    try { return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); }
+    // The server stores UTC; SQLite drops the zone, so treat a bare timestamp as UTC before showing local time.
+    const utc = typeof iso === "string" && !/(Z|[+-]\d\d:?\d\d)$/.test(iso) ? `${iso}Z` : iso;
+    try { return new Date(utc).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); }
     catch { return ""; }
   };
   const fmtSize = (b) => (b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);

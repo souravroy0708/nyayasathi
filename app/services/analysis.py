@@ -12,6 +12,7 @@ from . import llm
 from .demo import DEMO_ANALYSIS, DEMO_CHAT_REPLY
 from .documents import to_content_blocks
 from .prompts import PROMPT_VERSION, analysis_system_prompt, chat_system_prompt, matter_header
+from .normalize import normalize_output
 from .verifier import verify
 
 log = logging.getLogger("nyayasathi.analysis")
@@ -70,6 +71,7 @@ def execute(matter: Matter, analysis: Analysis) -> None:
         except Exception as e:  # noqa: BLE001
             raise llm.LLMError("The AI returned an incomplete analysis. Please run it again.") from e
 
+    output = normalize_output(output)
     analysis.model = result.model
     analysis.output = output
     analysis.sources = result.sources
@@ -112,9 +114,11 @@ def run_job(analysis_id: int) -> None:
             matter.status = "analysed"
         except llm.LLMError as e:
             analysis.status, analysis.error = "failed", str(e)
-        except Exception:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001
             log.exception("Analysis job %s crashed", analysis_id)
-            analysis.status, analysis.error = "failed", "Something went wrong while analysing. Please try again."
+            analysis.status = "failed"
+            analysis.error = (f"Something went wrong while analysing ({type(e).__name__}, job {analysis_id}). "
+                              "Please try again. If it happens again, the server error log has the details.")
         if not analysis.duration_ms:
             analysis.duration_ms = int((time.monotonic() - started) * 1000)
         db.commit()

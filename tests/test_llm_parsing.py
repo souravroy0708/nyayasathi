@@ -64,3 +64,55 @@ def test_auth_error_maps_to_llm_error(monkeypatch):
         assert "API key" in str(e)
     else:
         raise AssertionError("expected LLMError")
+
+
+# ---- malformed model output must never crash the job, the verifier or the export --------------------------
+MALFORMED = [
+    {"applicable_law": ["BNS 318(4)", "BNS 316"]},
+    {"opponent_view": "They will say it was cheating", "client_view": "Civil dispute"},
+    {"applicable_law": [None, {"act": None, "section": 318, "sources": "https://indiankanoon.org/doc/1"}]},
+    {"precedents": {"name": "X v Y"}, "strategy": ["Send notice"], "confidence": "low"},
+    {"case_snapshot": "summary", "clarifying_questions": "How much?", "client_explainer": ["a", "b"]},
+    [{"applicable_law": "BNS 318"}],
+    "just text",
+]
+
+
+def test_malformed_output_is_normalized_and_verified():
+    from app.services.normalize import normalize_output
+    from app.services.verifier import verify
+
+    for raw in MALFORMED:
+        out = normalize_output(raw)
+        assert isinstance(out, dict)
+        verify(out, [], "2026-12-14")  # offence date set: runs the law-era check too
+        for law in out.get("applicable_law", []):
+            assert isinstance(law, dict) and isinstance(law["sources"], list)
+        for key in ("opponent_view", "client_view", "strategy", "confidence", "case_snapshot"):
+            assert key not in out or isinstance(out[key], dict)
+
+
+def test_verifier_tolerates_raw_malformed_output():
+    from app.services.verifier import verify
+
+    for raw in MALFORMED:
+        verify(raw if isinstance(raw, dict) else {}, [], "2026-12-14")
+
+
+def test_export_handles_normalized_malformed_output():
+    from datetime import datetime
+    from types import SimpleNamespace
+
+    from app.services.export import analysis_to_markdown
+    from app.services.normalize import normalize_output
+    from app.services.verifier import verify
+
+    for raw in MALFORMED:
+        out = normalize_output(raw)
+        ver = verify(out, [], "2026-12-14")
+        matter = SimpleNamespace(title="T", side="complainant", state="", court="", offence_date="2026-12-14",
+                                 narrative="n", documents=[])
+        analysis = SimpleNamespace(output=out, verification=ver, version=1, model="m", created_at=datetime(2026, 12, 14),
+                                   is_demo=False, sources=[], duration_ms=0, prompt_version="x")
+        md = analysis_to_markdown(matter, analysis)
+        assert md.startswith("# Case brief")

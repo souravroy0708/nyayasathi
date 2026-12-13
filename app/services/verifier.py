@@ -35,7 +35,9 @@ def _on_site(host: str, domains: set[str]) -> bool:
 
 
 def _check_sources(item: dict, retrieved: set[str], domains: set[str] | None = None) -> dict:
-    urls = [u for u in item.get("sources") or [] if isinstance(u, str) and u.strip()]
+    raw = item.get("sources")
+    raw = [raw] if isinstance(raw, str) else (raw if isinstance(raw, list) else [])
+    urls = [u for u in raw if isinstance(u, str) and u.strip()]
     verified = [u for u in urls if normalize_url(u) in retrieved]
     site = [u for u in urls if domains and _on_site(_host(u), domains)]
     if verified:
@@ -60,32 +62,34 @@ def _parse_date(value: str) -> date | None:
 
 
 def verify(output: dict, retrieved_sources: list[dict], offence_date: str = "") -> dict:
-    retrieved = {normalize_url(s["url"]) for s in retrieved_sources if s.get("url")}
-    domains = {s["domain"].removeprefix("www.") for s in retrieved_sources if s.get("domain")}
+    output = output if isinstance(output, dict) else {}
+    retrieved = {normalize_url(s["url"]) for s in retrieved_sources if isinstance(s, dict) and s.get("url")}
+    domains = {str(s["domain"]).removeprefix("www.") for s in retrieved_sources if isinstance(s, dict) and s.get("domain")}
+
+    def items(value) -> list[dict]:
+        return [x for x in value if isinstance(x, dict)] if isinstance(value, list) else []
     warnings: list[str] = []
     counts = {"verified": 0, "site_match": 0, "unverified": 0, "no_source": 0}
 
     def tally(item: dict) -> None:
         counts[item["_check"]["status"]] += 1
 
-    for law in output.get("applicable_law") or []:
-        if isinstance(law, dict):
-            tally(_check_sources(law, retrieved, domains))
+    for law in items(output.get("applicable_law")):
+        tally(_check_sources(law, retrieved, domains))
 
-    for prec in output.get("precedents") or []:
-        if isinstance(prec, dict):
-            tally(_check_sources(prec, retrieved, domains))
-            if prec["_check"]["status"] != "verified":
-                warnings.append(f"Precedent not confirmed by a retrieved source: {prec.get('name', '(unnamed)')}. Check before relying on it.")
+    for prec in items(output.get("precedents")):
+        tally(_check_sources(prec, retrieved, domains))
+        if prec["_check"]["status"] != "verified":
+            warnings.append(f"Precedent not confirmed by a retrieved source: {prec.get('name', '(unnamed)')}. Check before relying on it.")
 
     for side in ("opponent_view", "client_view"):
-        for arg in (output.get(side) or {}).get("arguments") or []:
-            if isinstance(arg, dict):
-                _check_sources(arg, retrieved, domains)
+        view = output.get(side)
+        for arg in items(view.get("arguments") if isinstance(view, dict) else None):
+            _check_sources(arg, retrieved, domains)
 
     off = _parse_date(offence_date)
     if off:
-        for law in output.get("applicable_law") or []:
+        for law in items(output.get("applicable_law")):
             act = str(law.get("act", "")).strip().upper()
             if off < BNS_COMMENCEMENT and act == "BNS":
                 warnings.append(f"BNS s.{law.get('section')} cited, but the offence date ({off}) is before 1 July 2024: the IPC applies to the offence.")

@@ -934,6 +934,16 @@ PAGES["changelog"] = {
     "lede": "Notable changes to NyayaSathi, newest first.",
     "read": "2 min read",
     "body": """
+<h2 id="v0-1-7">v0.1.7 · 14 December 2026</h2>
+<p><span class="badge ok">Fix</span></p>
+<ul>
+<li>Fixed "Something went wrong" when the AI returned a section, a side's view or a list in an unexpected shape: answers are now normalised to the expected structure before checking and display</li>
+<li>Citation checks skip malformed items instead of failing the whole analysis</li>
+<li>Network and proxy failures count as "unavailable", so the backup AI takes over</li>
+<li>Unexpected errors now name the error type and job number for the server log</li>
+<li>Dates in the sidebar and analysis header show in your local time zone</li>
+</ul>
+
 <h2 id="v0-1-6">v0.1.6 · 14 December 2026</h2>
 <p><span class="badge info">AI</span></p>
 <ul>
