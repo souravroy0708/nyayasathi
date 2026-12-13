@@ -944,6 +944,7 @@ PAGES["changelog"] = {
 <li>Network and proxy failures count as "unavailable", so the backup AI takes over</li>
 <li>Unexpected errors now name the error type and job number for the server log</li>
 <li>Dates in the sidebar and analysis header show in your local time zone</li>
+<li>Error messages stay on screen until closed and have a Copy button; a failed analysis also leaves an error box (with time, matter and job number) above the case details</li>
 <li>Fixed "Gemini model not found": the default is now <code>gemini-3.8-flash</code>, and if the configured model is retired or not on your plan the app tries other current Flash models, then asks your key which models it can use, and remembers the one that works</li>
 <li>Fixed "Could not reach Gemini: [Errno 101] Network is unreachable" on PythonAnywhere: AI calls now go through its proxy automatically (<code>OUTBOUND_PROXY=auto</code>); <code>/healthz</code> reports it</li>
 </ul>

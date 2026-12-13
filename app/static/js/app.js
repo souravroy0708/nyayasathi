@@ -50,14 +50,63 @@
     return data;
   }
 
+  // Copyable error report: the message plus when and where it happened, for bug reports.
+  function errorReport(msg, extra = {}) {
+    const when = new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "medium" });
+    const where = [state.current ? `matter ${state.current.id}` : "", extra.job ? `job ${extra.job}` : ""].filter(Boolean).join(", ");
+    return `NyayaSathi error · ${when}${where ? ` · ${where}` : ""}\n${msg}\nPage: ${location.href}`;
+  }
+
+  async function copyText(text, btn) {
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; }
+    catch {
+      const ta = h("textarea", { class: "sr-only", "aria-hidden": "true" }); ta.value = text;
+      document.body.append(ta); ta.select();
+      try { ok = document.execCommand("copy"); } catch { ok = false; }
+      ta.remove();
+    }
+    if (btn) {
+      const label = btn.textContent;
+      btn.textContent = ok ? "Copied" : "Select and copy";
+      setTimeout(() => (btn.textContent = label), 1600);
+    }
+    return ok;
+  }
+
+  // Success messages fade; errors stay until closed, with Copy, so they can be read and reported.
   let toastTimer;
-  function toast(msg, isError = false) {
+  function toast(msg, isError = false, extra = {}) {
     const t = $("#toast");
-    t.textContent = msg;
-    t.className = "toast" + (isError ? " error" : "");
-    t.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => (t.hidden = true), isError ? 6000 : 3000);
+    t.className = "toast" + (isError ? " error" : "");
+    t.setAttribute("role", isError ? "alert" : "status");
+    if (!isError) {
+      t.replaceChildren(h("span", { class: "toast-msg" }, msg));
+      t.hidden = false;
+      toastTimer = setTimeout(() => (t.hidden = true), 3000);
+      return;
+    }
+    const report = errorReport(msg, extra);
+    const copyBtn = h("button", { type: "button", class: "toast-btn", onclick: (ev) => copyText(report, ev.currentTarget) }, "Copy");
+    const closeBtn = h("button", { type: "button", class: "toast-close", "aria-label": "Close message", onclick: () => (t.hidden = true) }, "✕");
+    t.replaceChildren(h("span", { class: "toast-msg" }, msg), copyBtn, closeBtn);
+    t.hidden = false;
+  }
+
+  // A failed analysis also leaves a box above the case details until it is closed or the analysis is rerun.
+  function showJobError(msg, jobId) {
+    const box = $("#job-error");
+    if (!msg) { box.hidden = true; box.replaceChildren(); return; }
+    const report = errorReport(msg, { job: jobId });
+    box.replaceChildren(
+      h("div", { class: "job-error-head" },
+        h("strong", {}, "The analysis failed"),
+        h("div", { class: "job-error-actions" },
+          h("button", { type: "button", class: "btn ghost sm", onclick: (ev) => copyText(report, ev.currentTarget) }, "Copy error"),
+          h("button", { type: "button", class: "toast-close", "aria-label": "Close", onclick: () => showJobError("") }, "✕"))),
+      h("pre", { class: "job-error-text" }, report));
+    box.hidden = false;
   }
 
   const fmtDate = (iso) => {
@@ -302,6 +351,8 @@
     if (recog) recog.stop();
     state.pending = { ...(state.pending || {}), narrative: $("#m-narrative").value };
     await flushSave();
+    showJobError("");
+    $("#toast").hidden = true;
     setBusy(true);
     $("#progress").scrollIntoView({ behavior: "smooth", block: "center" });
     try {
@@ -336,7 +387,9 @@
     }
     setBusy(false);
     if (current.status === "failed") {
-      toast(current.error || "The analysis failed. Please try again.", true);
+      const msg = current.error || "The analysis failed. Please try again.";
+      toast(msg, true, { job: current.id });
+      showJobError(msg, current.id);
       renderResults();
       return;
     }

@@ -753,3 +753,20 @@ td.sup { color: var(--sup-text); } td.weak { color: var(--weak-text); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 .auth-xv { display: inline-flex; align-items: center; gap: 5px; vertical-align: -2px; }
 .auth-xv .xv-mark { width: 12px; height: 12px; }
+/* Errors stay on screen and can be copied */
+.toast-msg { flex: 1; min-width: 0; user-select: text; overflow-wrap: anywhere; }
+.toast.error { align-items: flex-start; }
+.toast.error::before { margin-top: 6px; }
+.toast-btn { flex: none; border: 1px solid var(--bad-line); background: var(--bad-a); color: var(--bad-text); border-radius: var(--r-sm);
+  font: 600 0.78rem var(--sans); padding: 4px 10px; cursor: pointer; }
+.toast-btn:hover { background: var(--bad-line); }
+.toast-close { flex: none; border: 0; background: transparent; color: var(--t3); font-size: 0.9rem; line-height: 1; padding: 5px 6px;
+  border-radius: var(--r-xs); cursor: pointer; }
+.toast-close:hover { background: var(--s3); color: var(--t1); }
+.job-error { border: 1px solid var(--bad-line); background: var(--bad-a); border-radius: var(--r-lg); padding: 14px 16px; margin-bottom: 16px; }
+.job-error-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--bad-text); }
+.job-error-actions { display: flex; align-items: center; gap: 6px; }
+.job-error-text { margin: 10px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 0.8rem/1.55 var(--mono); color: var(--t1);
+  background: var(--s1); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 10px 12px; user-select: text; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); border: 0; }
+
