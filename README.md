@@ -58,7 +58,17 @@ Covers auth, CSRF, tenant isolation, upload validation, the analysis flow (demo 
 
 ## Deploy
 
-### Render (simplest)
+### PythonAnywhere
+
+Step-by-step guide: **[DEPLOY_PYTHONANYWHERE.md](DEPLOY_PYTHONANYWHERE.md)**. In short, from a PythonAnywhere Bash console:
+
+```bash
+git clone https://github.com/<you>/nyayasathi.git && cd nyayasathi
+bash deploy/pythonanywhere/setup.sh      # first time
+bash deploy/pythonanywhere/update.sh     # after each git push
+```
+
+### Render
 1. Push this repo to GitHub.
 2. On Render: **New > Blueprint**, pick the repo. `render.yaml` sets up a Docker web service with a 1 GB persistent disk for the SQLite file and uploads.
 3. Set `ANTHROPIC_API_KEY` in the Render dashboard. `SECRET_KEY` is generated for you.
@@ -98,6 +108,8 @@ All settings are environment variables (see `.env.example`):
 | `DATABASE_URL` | `sqlite:///data/nyayasathi.db` | Any SQLAlchemy URL |
 | `UPLOAD_DIR` | `data/uploads` | Where files are stored |
 | `MAX_UPLOAD_MB` | `15` | Per file |
+| `ANALYSIS_BACKGROUND` | `true` | Run analyses as background jobs the browser polls |
+| `SQLITE_WAL` | `false` | WAL journal; keep off on network filesystems (PythonAnywhere) |
 
 ## Project layout
 
@@ -123,6 +135,8 @@ app/
     demo.py             Sample output for demo mode
   templates/            landing, auth, app (single-page workspace)
   static/               css/app.css, js/app.js, js/auth.js
+deploy/pythonanywhere/   setup.sh, update.sh, backup.sh
+DEPLOY_PYTHONANYWHERE.md Step-by-step deployment guide
 docs/                   Static documentation site for GitHub Pages (generated)
 scripts/
   build_docs.py         Builds docs/ (layout, navigation, search index)
@@ -144,7 +158,8 @@ All mutating requests need the header `X-Requested-With: fetch` (CSRF protection
 | GET / PATCH / DELETE | `/api/matters/{id}` | Read / update / delete a matter (with its documents, latest analysis, chat) |
 | POST | `/api/matters/{id}/documents` | Upload files (multipart, field `files`) |
 | DELETE | `/api/documents/{id}` | Remove a file |
-| POST | `/api/matters/{id}/analyses` | Run the analysis (synchronous, about 1 to 3 minutes) |
+| POST | `/api/matters/{id}/analyses` | Start an analysis job (202); takes about 1 to 3 minutes |
+| GET | `/api/analyses/{id}` | Poll a job: `pending`, `running`, `done` or `failed` |
 | GET | `/api/matters/{id}/analyses` | All analysis versions |
 | POST | `/api/matters/{id}/chat` | Follow-up question grounded in the matter |
 | GET | `/api/matters/{id}/export.md` | Download the case brief |
@@ -159,7 +174,7 @@ All mutating requests need the header `X-Requested-With: fetch` (CSRF protection
 ## Roadmap (next steps from the spec)
 
 - Fact-sheet confirmation step before analysis
-- Background jobs with streaming progress (Celery or Temporal)
+- Durable job queue (Celery or Temporal) when running several app instances
 - Your own versioned BNS/BNSS/BSA corpus (India Code + gazettes) for retrieval, alongside web search
 - DOCX export, bail application and quashing petition drafts
 - PostgreSQL, per-firm workspaces, audit log

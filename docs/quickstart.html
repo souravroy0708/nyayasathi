@@ -80,7 +80,7 @@ pytest -q</code></pre>
 <thead><tr><th>Symptom</th><th>Cause and fix</th></tr></thead>
 <tbody>
 <tr><td>“The Anthropic API key is invalid”</td><td>Check <code>ANTHROPIC_API_KEY</code> in <code>.env</code> and restart the server.</td></tr>
-<tr><td>Analysis returns 502</td><td>The AI provider rejected or rate-limited the request. The message says which; wait a minute and re-run.</td></tr>
+<tr><td>Analysis fails with a provider error</td><td>The AI provider rejected or rate-limited the request. The message says which; wait a minute and re-run.</td></tr>
 <tr><td>Voice button shows an error</td><td>Dictation uses the browser's Web Speech API. Use Chrome, Edge or Safari and allow the microphone.</td></tr>
 <tr><td>“Unsupported file type”</td><td>Upload PDF, DOCX, TXT, MD, CSV, PNG, JPG, WEBP or GIF, up to 15 MB each, 20 per matter.</td></tr>
 <tr><td>“Too many attempts”</td><td>Rate limits: 10 logins per minute per email and IP; 6 analyses or chats per minute per user.</td></tr>

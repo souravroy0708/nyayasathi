@@ -51,6 +51,14 @@ class Matter(Base):
         back_populates="matter", cascade="all, delete-orphan", order_by="Message.id"
     )
 
+    @property
+    def latest_done(self) -> "Analysis | None":
+        return next((a for a in reversed(self.analyses) if a.status == "done"), None)
+
+    @property
+    def active_job(self) -> "Analysis | None":
+        return next((a for a in reversed(self.analyses) if a.status in ("pending", "running")), None)
+
 
 class Document(Base):
     __tablename__ = "documents"
@@ -75,8 +83,10 @@ class Analysis(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     matter_id: Mapped[int] = mapped_column(ForeignKey("matters.id", ondelete="CASCADE"), index=True)
     version: Mapped[int] = mapped_column(Integer, default=1)
-    model: Mapped[str] = mapped_column(String(80))
-    prompt_version: Mapped[str] = mapped_column(String(20))
+    status: Mapped[str] = mapped_column(String(20), default="done")  # pending | running | done | failed
+    error: Mapped[str] = mapped_column(Text, default="")
+    model: Mapped[str] = mapped_column(String(80), default="")
+    prompt_version: Mapped[str] = mapped_column(String(20), default="")
     input_snapshot: Mapped[str] = mapped_column(Text, default="")  # what the user said, at analysis time
     output: Mapped[dict] = mapped_column(JSON, default=dict)
     sources: Mapped[list] = mapped_column(JSON, default=list)  # URLs actually retrieved by web search

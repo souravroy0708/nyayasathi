@@ -73,6 +73,8 @@ class AnalysisOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
     version: int
+    status: str
+    error: str
     model: str
     prompt_version: str
     output: dict
@@ -111,7 +113,8 @@ class MatterOut(MatterSummary):
     narrative: str
     created_at: datetime
     documents: list[DocumentOut] = []
-    latest_analysis: AnalysisOut | None = None
+    latest_analysis: AnalysisOut | None = None  # latest completed analysis
+    active_job: AnalysisOut | None = None  # analysis currently pending/running, if any
     messages: list[MessageOut] = []
 
 

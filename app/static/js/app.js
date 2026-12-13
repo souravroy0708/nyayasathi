@@ -154,6 +154,12 @@
     renderResults();
     renderChat();
     $("#save-state").textContent = "";
+    pollToken++; // stop polling a previously open matter
+    setBusy(false);
+    if (m.active_job) { // an analysis is still running (e.g. the page was reloaded): resume watching it
+      setBusy(true);
+      waitForJob(m, m.active_job).catch((e) => { toast(e.message, true); setBusy(false); });
+    }
   }
 
   function scheduleSave(patch) {
@@ -294,29 +300,54 @@
     if (recog) recog.stop();
     state.pending = { ...(state.pending || {}), narrative: $("#m-narrative").value };
     await flushSave();
-    const btn = $("#analyse-btn");
-    btn.disabled = true; $("#rerun-btn").disabled = true;
-    $("#results").hidden = true;
-    showProgress(true);
+    setBusy(true);
     $("#progress").scrollIntoView({ behavior: "smooth", block: "center" });
     try {
-      const a = await api("POST", `/api/matters/${m.id}/analyses`);
-      m.latest_analysis = a;
-      m.status = "analysed";
-      const item = state.matters.find((x) => x.id === m.id);
-      if (item) item.status = "analysed";
-      renderList();
-      state.activeTab = "overview";
-      renderResults();
-      renderChat();
-      $("#results").scrollIntoView({ behavior: "smooth", block: "start" });
+      const job = await api("POST", `/api/matters/${m.id}/analyses`);
+      await waitForJob(m, job);
     } catch (e) {
       toast(e.message, true);
+      setBusy(false);
       renderResults();
-    } finally {
-      showProgress(false);
-      btn.disabled = false; $("#rerun-btn").disabled = false;
     }
+  }
+
+  function setBusy(on) {
+    $("#analyse-btn").disabled = on;
+    $("#rerun-btn").disabled = on;
+    if (on) $("#results").hidden = true;
+    showProgress(on);
+  }
+
+  // Analyses run as background jobs on the server; poll until done or failed.
+  let pollToken = 0;
+  async function waitForJob(matter, job) {
+    const token = ++pollToken;
+    const started = Date.now();
+    let current = job;
+    while (current.status === "pending" || current.status === "running") {
+      await new Promise((r) => setTimeout(r, 3000));
+      if (token !== pollToken || !state.current || state.current.id !== matter.id) return; // user moved on
+      if (Date.now() - started > 15 * 60 * 1000) throw new Error("The analysis is taking unusually long. Refresh the page in a minute to check again.");
+      try { current = await api("GET", `/api/analyses/${current.id}`); }
+      catch (e) { if (/log in/i.test(e.message)) throw e; /* transient network error: keep polling */ }
+    }
+    setBusy(false);
+    if (current.status === "failed") {
+      toast(current.error || "The analysis failed. Please try again.", true);
+      renderResults();
+      return;
+    }
+    matter.latest_analysis = current;
+    matter.active_job = null;
+    matter.status = "analysed";
+    const item = state.matters.find((x) => x.id === matter.id);
+    if (item) item.status = "analysed";
+    renderList();
+    state.activeTab = "overview";
+    renderResults();
+    renderChat();
+    $("#results").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function checkBadge(item) {

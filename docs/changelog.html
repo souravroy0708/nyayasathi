@@ -36,6 +36,16 @@
   <p class="lede">Notable changes to NyayaSathi, newest first.</p>
   <div class="meta-line"><span>Updated 13 Dec 2026</span><span>2 min read</span><span>Applies to v0.1</span></div>
   
+<h2 id="v0-1-1">v0.1.1 · 13 December 2026</h2>
+<p><span class="badge info">Deployment</span></p>
+<ul>
+<li>Analyses now run as background jobs; <code>POST /api/matters/{id}/analyses</code> returns <code>202</code> and the browser polls the new <code>GET /api/analyses/{id}</code></li>
+<li>Running analyses resume in the UI after a page reload; stale jobs are marked failed after 15 minutes</li>
+<li>PythonAnywhere support: <code>deploy/pythonanywhere/setup.sh</code>, <code>update.sh</code>, <code>backup.sh</code> and a step-by-step guide</li>
+<li><code>.env</code> is read from the project folder whatever the working directory; SQLite WAL is optional (off by default); automatic column migration</li>
+<li>GitHub Actions workflow runs the tests and checks the docs are rebuilt</li>
+</ul>
+
 <h2 id="v0-1-0">v0.1.0 · 13 December 2026</h2>
 <p><span class="badge ok">First release</span></p>
 <h3>Product</h3>

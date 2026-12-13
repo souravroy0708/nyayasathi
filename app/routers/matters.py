@@ -1,13 +1,13 @@
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, Response, UploadFile
 from fastapi.responses import PlainTextResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..config import get_settings
 from ..database import get_db
-from ..models import Document, Matter, Message, User
+from ..models import Analysis, Document, Matter, Message, User
 from ..schemas import (
     AnalysisOut, ChatIn, DocumentOut, MatterIn, MatterOut, MatterPatch, MatterSummary, MessageOut,
 )
@@ -32,7 +32,8 @@ def _matter_out(m: Matter) -> MatterOut:
         id=m.id, title=m.title, side=m.side, state=m.state, status=m.status, updated_at=m.updated_at,
         court_level=m.court_level, offence_date=m.offence_date, narrative=m.narrative, created_at=m.created_at,
         documents=[_doc_out(d) for d in m.documents],
-        latest_analysis=AnalysisOut.model_validate(m.analyses[-1]) if m.analyses else None,
+        latest_analysis=AnalysisOut.model_validate(m.latest_done) if m.latest_done else None,
+        active_job=AnalysisOut.model_validate(m.active_job) if m.active_job else None,
         messages=[MessageOut.model_validate(x) for x in m.messages],
     )
 
@@ -108,22 +109,49 @@ def delete_document(doc_id: int, user: User = Depends(get_current_user), db: Ses
     db.commit()
 
 
-@router.post("/matters/{matter_id}/analyses", response_model=AnalysisOut, status_code=201)
-def analyse(matter_id: int, request: Request, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    """Runs synchronously (in FastAPI's thread pool). A full analysis with research takes ~1-3 minutes."""
-    analysis_limiter.check(f"an:{user.id}")
+@router.post("/matters/{matter_id}/analyses", response_model=AnalysisOut, status_code=202)
+def analyse(matter_id: int, background: BackgroundTasks, response: Response,
+            user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Starts an analysis. By default it runs as a background job: poll GET /api/analyses/{id} until
+    status is "done" or "failed". A full analysis with research takes about 1 to 3 minutes."""
     matter = get_owned_matter(matter_id, user, db)
     if not matter.narrative.strip() and not matter.documents:
         raise HTTPException(status_code=400, detail="Add the case details or upload at least one document first.")
-    try:
-        result = analysis_service.run_analysis(matter)
-    except LLMError as e:
-        raise HTTPException(status_code=502, detail=str(e)) from e
-    db.add(result)
-    matter.status = "analysed"
+
+    running = matter.active_job
+    if running and analysis_service.expire_if_stale(running):
+        db.commit()
+        running = None
+    if running:  # don't start a second job for the same matter
+        response.status_code = 200
+        return running
+
+    analysis_limiter.check(f"an:{user.id}")
+    job = analysis_service.new_analysis(matter)
+    db.add(job)
     db.commit()
-    db.refresh(result)
-    return result
+    db.refresh(job)
+
+    if settings.analysis_background:
+        background.add_task(analysis_service.run_job, job.id)
+        return job
+
+    # Inline mode (hosts without thread support): run now and return the finished result.
+    analysis_service.run_job(job.id)
+    db.refresh(job)
+    response.status_code = 201 if job.status == "done" else 502
+    return job
+
+
+@router.get("/analyses/{analysis_id}", response_model=AnalysisOut)
+def get_analysis(analysis_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Poll this for job status: pending -> running -> done | failed (see `error`)."""
+    analysis = db.get(Analysis, analysis_id)
+    if not analysis or analysis.matter.owner_id != user.id:
+        raise HTTPException(status_code=404, detail="Analysis not found.")
+    if analysis_service.expire_if_stale(analysis):
+        db.commit()
+    return analysis
 
 
 @router.get("/matters/{matter_id}/analyses", response_model=list[AnalysisOut])
@@ -149,9 +177,10 @@ def chat(matter_id: int, body: ChatIn, user: User = Depends(get_current_user), d
 @router.get("/matters/{matter_id}/export.md", response_class=PlainTextResponse)
 def export_markdown(matter_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     matter = get_owned_matter(matter_id, user, db)
-    if not matter.analyses:
+    latest = matter.latest_done
+    if not latest:
         raise HTTPException(status_code=404, detail="Run an analysis first.")
-    md = analysis_to_markdown(matter, matter.analyses[-1])
-    filename = f"case-brief-{matter.id}-v{matter.analyses[-1].version}.md"
+    md = analysis_to_markdown(matter, latest)
+    filename = f"case-brief-{matter.id}-v{latest.version}.md"
     return PlainTextResponse(md, media_type="text/markdown; charset=utf-8",
                              headers={"Content-Disposition": f'attachment; filename="{filename}"'})

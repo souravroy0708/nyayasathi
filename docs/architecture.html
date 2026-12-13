@@ -79,9 +79,9 @@
 <ol class="steps">
 <li><h3>Browser</h3><p><code>POST /api/matters/42/analyses</code> with the session cookie and <code>X-Requested-With: fetch</code>.</p></li>
 <li><h3>Guards</h3><p>CSRF header check, session decode, per-user rate limit, and ownership of matter 42.</p></li>
-<li><h3>Service</h3><p><code>run_analysis()</code> builds content blocks and calls Claude. FastAPI runs this sync handler in its thread pool, so other requests stay responsive.</p></li>
-<li><h3>Verify and persist</h3><p>The verifier annotates the output; a new <code>Analysis</code> row is committed and the matter is marked analysed.</p></li>
-<li><h3>Render</h3><p>The browser receives the analysis JSON and renders the tabs; no page reload.</p></li>
+<li><h3>Job created</h3><p>A <code>pending</code> <code>Analysis</code> row is saved with the next version number and an input snapshot, and the API returns <code>202</code> straight away.</p></li>
+<li><h3>Background job</h3><p><code>run_job()</code> runs after the response in its own DB session: marks the job <code>running</code>, builds content blocks, calls Claude, verifies, and saves <code>done</code> or <code>failed</code>.</p></li>
+<li><h3>Poll and render</h3><p>The browser polls <code>GET /api/analyses/{id}</code> every 3 seconds and renders the tabs when done. Reloading the page resumes watching the running job.</p></li>
 </ol>
 
 <h2>Data model</h2>
@@ -91,10 +91,10 @@
 <tr><td><code>users</code></td><td>id, name, email (unique), password_hash, bar_enrolment_no, state_bar, created_at</td></tr>
 <tr><td><code>matters</code></td><td>id, owner_id → users, title, state, court_level, side, offence_date, narrative, status, created_at, updated_at</td></tr>
 <tr><td><code>documents</code></td><td>id, matter_id → matters, filename, content_type, kind, size_bytes, sha256, storage_path, extracted_text</td></tr>
-<tr><td><code>analyses</code></td><td>id, matter_id, version, model, prompt_version, input_snapshot, output (JSON), sources (JSON), verification (JSON), is_demo, input_tokens, output_tokens, duration_ms</td></tr>
+<tr><td><code>analyses</code></td><td>id, matter_id, version, status (pending | running | done | failed), error, model, prompt_version, input_snapshot, output (JSON), sources (JSON), verification (JSON), is_demo, input_tokens, output_tokens, duration_ms</td></tr>
 <tr><td><code>messages</code></td><td>id, matter_id, role, content, sources (JSON), model, created_at</td></tr>
 </tbody></table></div>
-<p>Foreign keys cascade on delete, so deleting a matter removes its documents, analyses and messages; the files on disk are deleted too. SQLite runs in WAL mode with foreign keys enforced.</p>
+<p>Foreign keys cascade on delete, so deleting a matter removes its documents, analyses and messages; the files on disk are deleted too. SQLite enforces foreign keys and waits up to 10 seconds on locks; WAL mode is optional (<code>SQLITE_WAL</code>). New columns are added automatically on start-up for databases created by older versions.</p>
 
 <h2>Project layout</h2>
 <pre><span class="lang">text</span><code>nyayasathi/
@@ -104,14 +104,16 @@
 │   ├── services/   analysis.py  llm.py  prompts.py  verifier.py  documents.py  export.py  demo.py
 │   ├── templates/  base.html  landing.html  auth.html  app.html
 │   └── static/     css/app.css  js/app.js  js/auth.js
+├── deploy/pythonanywhere/  setup.sh  update.sh  backup.sh
 ├── docs/           this documentation site (GitHub Pages)
 ├── scripts/        build_docs.py  docs_pages.py
-├── tests/          test_app.py  test_llm_parsing.py
+├── tests/          test_app.py  test_jobs.py  test_llm_parsing.py
+├── .github/workflows/tests.yml
 ├── Dockerfile  render.yaml  requirements.txt  .env.example</code></pre>
 
 <h2>Design decisions</h2>
 <details class="acc"><summary>Why SQLite?</summary><div class="acc-body"><p>Zero setup, one file, easy backup, and ample for a single server in a pilot. Everything goes through SQLAlchemy, so moving to PostgreSQL is a <code>DATABASE_URL</code> change plus a migration tool. Move before running more than one instance.</p></div></details>
-<details class="acc"><summary>Why a synchronous analysis request?</summary><div class="acc-body"><p>Simplest reliable path for v0.1: no queue, no worker, no polling state. The trade-off is a 1 to 3 minute open request. v0.2 moves analysis to a background job with streamed progress.</p></div></details>
+<details class="acc"><summary>Why in-process background jobs instead of a queue?</summary><div class="acc-body"><p>Hosts like PythonAnywhere cut off long requests, so the analysis cannot be one 3-minute request. FastAPI background tasks plus a status row in SQLite need no extra service and survive page reloads. The trade-off: a restart interrupts running jobs (they are marked failed after 15 minutes), and it suits a single instance. A durable queue (Celery or Temporal) comes with multiple instances.</p></div></details>
 <details class="acc"><summary>Why server-rendered pages and vanilla JS?</summary><div class="acc-body"><p>No build step, fast first load, easy to host anywhere, and nothing for a small team to maintain. The JSON API is complete, so a React or mobile client can be added without backend changes.</p></div></details>
 <details class="acc"><summary>Why live web search instead of our own law corpus?</summary><div class="acc-body"><p>It gives current law on day one without building parsers for India Code and gazettes. The cost is less control and per-request latency. The roadmap adds a versioned, point-in-time corpus as the primary source with web search as backup.</p></div></details>
 <details class="acc"><summary>Why Claude, and can it be swapped?</summary><div class="acc-body"><p>Strong long-document reading (including scanned PDFs), reliable structured output, and a built-in web search tool with citations. All model calls go through <code>services/llm.py</code>, so another provider can be added behind the same <code>run()</code> function.</p></div></details>
@@ -121,7 +123,7 @@
 <thead><tr><th>Trigger</th><th>Change</th></tr></thead>
 <tbody>
 <tr><td>More than one app instance</td><td>PostgreSQL; S3-compatible storage for uploads; Redis for rate limits</td></tr>
-<tr><td>Long analyses tying up workers</td><td>Background jobs (Celery or Temporal) with server-sent progress</td></tr>
+<tr><td>Several instances, or jobs that must survive restarts</td><td>Durable queue (Celery or Temporal) with server-sent progress</td></tr>
 <tr><td>Cost or latency of research</td><td>Own law corpus with hybrid search; web search only for gaps</td></tr>
 <tr><td>Firms and teams</td><td>Organisations, roles, shared matters, audit log</td></tr>
 </tbody></table></div>

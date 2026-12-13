@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deployment and configuration · NyayaSathi Docs</title>
-<meta name="description" content="Deploy NyayaSathi with Docker or Render, configure environment variables, publish these docs with GitHub Pages, and a production checklist.">
+<meta name="description" content="Deploy NyayaSathi on PythonAnywhere, Docker or Render, configure environment variables, publish these docs with GitHub Pages, and a production checklist.">
 <meta property="og:title" content="Deployment and configuration · NyayaSathi Docs">
-<meta property="og:description" content="Deploy NyayaSathi with Docker or Render, configure environment variables, publish these docs with GitHub Pages, and a production checklist.">
+<meta property="og:description" content="Deploy NyayaSathi on PythonAnywhere, Docker or Render, configure environment variables, publish these docs with GitHub Pages, and a production checklist.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#3949d6">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1020'/%3E%3Cpath d='M32 12v38M18 50h28M14 22h36M20 22l-7 14a8 4 0 0 0 14 0zM44 22l-7 14a8 4 0 0 0 14 0z' stroke='%23f5b544' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -33,7 +33,7 @@
 <main class="content" id="main"><div class="content-inner">
   <div class="breadcrumbs"><a href="index.html">Docs</a> › Engineering</div>
   <h1>Deployment and configuration</h1>
-  <p class="lede">NyayaSathi ships as one Docker image. Give it a persistent disk for the SQLite file and uploads, an API key and a secret, and it runs anywhere.</p>
+  <p class="lede">Deploy the app on PythonAnywhere with two scripts, or anywhere Docker runs. Publish these docs on GitHub Pages from the /docs folder.</p>
   <div class="meta-line"><span>Updated 13 Dec 2026</span><span>6 min read</span><span>Applies to v0.1</span></div>
   
 <h2>Environment variables</h2>
@@ -52,9 +52,37 @@
 <tr><td><code>DATABASE_URL</code></td><td><code>sqlite:///data/nyayasathi.db</code></td><td>Any SQLAlchemy URL</td></tr>
 <tr><td><code>UPLOAD_DIR</code></td><td><code>data/uploads</code></td><td>File storage path</td></tr>
 <tr><td><code>MAX_UPLOAD_MB</code></td><td><code>15</code></td><td>Per file</td></tr>
+<tr><td><code>ANALYSIS_BACKGROUND</code></td><td><code>true</code></td><td>Run analyses as background jobs the browser polls</td></tr>
+<tr><td><code>SQLITE_WAL</code></td><td><code>false</code></td><td>WAL journal mode; keep off on network filesystems such as PythonAnywhere</td></tr>
 </tbody></table></div>
 <p>Generate a secret with:</p>
 <pre><span class="lang">bash</span><code>python -c "import secrets; print(secrets.token_urlsafe(48))"</code></pre>
+
+<h2>PythonAnywhere</h2>
+<p>FastAPI runs on PythonAnywhere's ASGI hosting (beta), set up from a Bash console with the <code>pa</code> tool. Two scripts in <code>deploy/pythonanywhere/</code> do the work. The full guide is <a href="https://github.com/your-username/nyayasathi/blob/main/DEPLOY_PYTHONANYWHERE.md">DEPLOY_PYTHONANYWHERE.md</a>.</p>
+<ol class="steps">
+<li><h3>Create an API token</h3><p>On PythonAnywhere: <strong>Account → API Token → Create a new API token</strong>. Then open a <em>new</em> Bash console so it picks up the token.</p></li>
+<li><h3>Clone and run the setup script</h3>
+<pre><span class="lang">bash</span><code>git clone https://github.com/your-username/nyayasathi.git
+cd nyayasathi
+bash deploy/pythonanywhere/setup.sh       <span class="c"># EU server: add &lt;username&gt;.eu.pythonanywhere.com</span></code></pre>
+<p>It creates a virtualenv, installs dependencies, writes <code>.env</code> with a generated secret (asking for your Anthropic key), checks the app starts, and creates the site with:</p>
+<pre><span class="lang">text</span><code>~/.virtualenvs/nyayasathi/bin/uvicorn --app-dir ~/nyayasathi --uds ${DOMAIN_SOCKET} --proxy-headers --forwarded-allow-ips='*' app.main:app</code></pre></li>
+<li><h3>Open the site</h3><p>Visit <code>https://&lt;username&gt;.pythonanywhere.com</code>. <code>/healthz</code> shows <code>"demo_mode": false</code> once the key is set.</p></li>
+<li><h3>Update after each push</h3>
+<pre><span class="lang">bash</span><code>cd ~/nyayasathi &amp;&amp; bash deploy/pythonanywhere/update.sh</code></pre></li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>PythonAnywhere constraint</th><th>How NyayaSathi handles it</th></tr></thead>
+<tbody>
+<tr><td>Long web requests are cut off</td><td>Analyses run as background jobs; the browser polls <code>GET /api/analyses/{id}</code> every 3 seconds</td></tr>
+<tr><td>Server starts outside the project folder</td><td><code>.env</code> and the database are found from the project path, not the working directory</td></tr>
+<tr><td>Network filesystem</td><td>SQLite WAL is off by default (<code>SQLITE_WAL=false</code>), with a busy timeout</td></tr>
+<tr><td>Behind a proxy</td><td><code>--proxy-headers</code> so rate limits see the real client IP</td></tr>
+<tr><td>Free accounts reach allow-listed sites only</td><td><code>api.anthropic.com</code> is on the allow-list; web search runs on Anthropic's side</td></tr>
+<tr><td>No static file mappings for ASGI sites</td><td>FastAPI serves <code>/static</code> itself</td></tr>
+</tbody></table></div>
+<p>Schedule <code>deploy/pythonanywhere/backup.sh</code> daily from the <strong>Tasks</strong> page to keep 14 copies of the database and uploads.</p>
 
 <h2>Render (one click)</h2>
 <ol class="steps">

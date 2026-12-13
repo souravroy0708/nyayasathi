@@ -60,8 +60,11 @@ def test_full_flow_demo_mode():
         assert bad.status_code == 415
 
         a = c.post(f"/api/matters/{mid}/analyses", headers=H)
-        assert a.status_code == 201, a.text
-        body = a.json()
+        assert a.status_code == 202, a.text  # background job started
+        job = a.json()
+        assert job["status"] == "pending" and job["version"] == 1
+        body = c.get(f"/api/analyses/{job['id']}").json()  # TestClient runs background tasks before returning
+        assert body["status"] == "done", body
         assert body["is_demo"] and body["output"]["applicable_law"]
         assert body["verification"]["counts"]["no_source"] >= 1
 

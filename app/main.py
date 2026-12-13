@@ -16,10 +16,13 @@ settings = get_settings()
 if settings.environment == "production" and settings.secret_key.startswith("change-me"):
     raise RuntimeError("Set a strong SECRET_KEY before running in production.")
 
+# Prepare storage at import time (idempotent). WSGI adapters such as a2wsgi don't run ASGI lifespan events.
+init_db()
+settings.upload_dir.mkdir(parents=True, exist_ok=True)
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    init_db()
-    settings.upload_dir.mkdir(parents=True, exist_ok=True)
     if settings.demo_mode:
         logging.getLogger("nyayasathi").warning("DEMO MODE: ANTHROPIC_API_KEY not set; analyses return a fixed sample.")
     yield

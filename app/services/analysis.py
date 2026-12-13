@@ -1,10 +1,12 @@
-"""Orchestrates a case analysis and follow-up chat for a matter."""
+"""Orchestrates case analyses (inline or as background jobs) and follow-up chat for a matter."""
 import copy
 import json
 import logging
 import time
+from datetime import datetime, timedelta, timezone
 
 from ..config import get_settings
+from ..database import SessionLocal
 from ..models import Analysis, Matter
 from . import llm
 from .demo import DEMO_ANALYSIS, DEMO_CHAT_REPLY
@@ -21,17 +23,23 @@ def _input_snapshot(matter: Matter) -> str:
     return f"{matter_header(matter)}\nDocuments: {docs}\n\nNarrative:\n{matter.narrative}"
 
 
-def run_analysis(matter: Matter) -> Analysis:
-    version = (matter.analyses[-1].version + 1) if matter.analyses else 1
-    snapshot = _input_snapshot(matter)
+def new_analysis(matter: Matter) -> Analysis:
+    """A pending analysis row with the next version number and a snapshot of the input."""
+    version = max((a.version for a in matter.analyses), default=0) + 1
+    return Analysis(matter_id=matter.id, version=version, status="pending", prompt_version=PROMPT_VERSION,
+                    input_snapshot=_input_snapshot(matter), output={}, sources=[], verification={})
 
+
+def execute(matter: Matter, analysis: Analysis) -> None:
+    """Run the model and fill `analysis` in place. Raises llm.LLMError on provider or parsing failure."""
     if settings.demo_mode:
         time.sleep(1.2)  # let the UI show its progress state
         output = copy.deepcopy(DEMO_ANALYSIS)
         verification = verify(output, [], matter.offence_date)
         verification["warnings"].insert(0, "DEMO MODE: no ANTHROPIC_API_KEY is set. This is a fixed sample, not an analysis of your matter.")
-        return Analysis(matter_id=matter.id, version=version, model="demo", prompt_version=PROMPT_VERSION,
-                        input_snapshot=snapshot, output=output, sources=[], verification=verification, is_demo=True)
+        analysis.model, analysis.output, analysis.sources = "demo", output, []
+        analysis.verification, analysis.is_demo = verification, True
+        return
 
     content: list[dict] = [{
         "type": "text",
@@ -62,19 +70,58 @@ def run_analysis(matter: Matter) -> Analysis:
         except Exception as e:  # noqa: BLE001
             raise llm.LLMError("The AI returned an incomplete analysis. Please run it again.") from e
 
-    verification = verify(output, result.sources, matter.offence_date)
-    return Analysis(
-        matter_id=matter.id, version=version, model=result.model, prompt_version=PROMPT_VERSION,
-        input_snapshot=snapshot, output=output, sources=result.sources, verification=verification,
-        input_tokens=result.input_tokens, output_tokens=result.output_tokens, duration_ms=result.duration_ms,
-    )
+    analysis.model = result.model
+    analysis.output = output
+    analysis.sources = result.sources
+    analysis.verification = verify(output, result.sources, matter.offence_date)
+    analysis.input_tokens, analysis.output_tokens = result.input_tokens, result.output_tokens
+    analysis.duration_ms = result.duration_ms
+
+
+def run_job(analysis_id: int) -> None:
+    """Background job entry point: own DB session, never raises."""
+    db = SessionLocal()
+    started = time.monotonic()
+    try:
+        analysis = db.get(Analysis, analysis_id)
+        if not analysis or analysis.status not in ("pending", "running"):
+            return
+        analysis.status = "running"
+        db.commit()
+        matter = db.get(Matter, analysis.matter_id)
+        try:
+            execute(matter, analysis)
+            analysis.status = "done"
+            matter.status = "analysed"
+        except llm.LLMError as e:
+            analysis.status, analysis.error = "failed", str(e)
+        except Exception:  # noqa: BLE001
+            log.exception("Analysis job %s crashed", analysis_id)
+            analysis.status, analysis.error = "failed", "Something went wrong while analysing. Please try again."
+        if not analysis.duration_ms:
+            analysis.duration_ms = int((time.monotonic() - started) * 1000)
+        db.commit()
+    finally:
+        db.close()
+
+
+def expire_if_stale(analysis: Analysis) -> bool:
+    """Mark a job failed if it has been pending/running too long (e.g. the server restarted mid-job)."""
+    if analysis.status not in ("pending", "running"):
+        return False
+    created = analysis.created_at if analysis.created_at.tzinfo else analysis.created_at.replace(tzinfo=timezone.utc)
+    if datetime.now(timezone.utc) - created > timedelta(minutes=settings.analysis_stale_minutes):
+        analysis.status = "failed"
+        analysis.error = "The analysis was interrupted (the server may have restarted). Please run it again."
+        return True
+    return False
 
 
 def run_chat(matter: Matter, question: str) -> tuple[str, list[dict], str]:
     if settings.demo_mode:
         return DEMO_CHAT_REPLY, [], "demo"
 
-    latest = matter.analyses[-1].output if matter.analyses else {}
+    latest = matter.latest_done.output if matter.latest_done else {}
     analysis_json = json.dumps(latest, ensure_ascii=False)[:40000] if latest else "(no analysis yet)"
     doc_texts = "\n\n".join(
         f"[{d.filename}]\n{d.extracted_text[:6000]}" for d in matter.documents if d.extracted_text

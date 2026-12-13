@@ -79,7 +79,7 @@ ROADMAP_SVG = """<div class="diagram" role="img" aria-label="Roadmap: four phase
 <text x="20" y="28" font-size="15" font-weight="600">Each phase starts only when the gate before it is passed</text>
 <g font-size="12.5">
 <rect class="box acc" x="20" y="48" width="172" height="130" rx="10"/><text x="32" y="72" font-weight="600" font-size="13.5">v0.1 Foundations</text><text class="q" x="32" y="90">Now · Dec 2026</text><text x="32" y="116">FastAPI + SQLite app</text><text x="32" y="134">Claude analysis + gate</text><text x="32" y="152">Docs + demo site</text>
-<rect class="box" x="200" y="48" width="172" height="130" rx="10"/><text x="212" y="72" font-weight="600" font-size="13.5">v0.2 Pilot</text><text class="q" x="212" y="90">Months 1 to 3</text><text x="212" y="116">Fact-sheet confirm</text><text x="212" y="134">Streaming progress</text><text x="212" y="152">10 design partners</text>
+<rect class="box" x="200" y="48" width="172" height="130" rx="10"/><text x="212" y="72" font-weight="600" font-size="13.5">v0.2 Pilot</text><text class="q" x="212" y="90">Months 1 to 3</text><text x="212" y="116">Fact-sheet confirm</text><text x="212" y="134">Clarifying questions</text><text x="212" y="152">10 design partners</text>
 <rect class="box" x="380" y="48" width="172" height="130" rx="10"/><text x="392" y="72" font-weight="600" font-size="13.5">v0.3 Firms</text><text class="q" x="392" y="90">Months 3 to 6</text><text x="392" y="116">Own law corpus</text><text x="392" y="134">DOCX drafts</text><text x="392" y="152">PostgreSQL, teams</text>
 <rect class="box" x="560" y="48" width="180" height="130" rx="10"/><text x="572" y="72" font-weight="600" font-size="13.5">v1.0 General use</text><text class="q" x="572" y="90">Months 6 to 12</text><text x="572" y="116">Civil matters</text><text x="572" y="134">eCourts tracking</text><text x="572" y="152">Regional languages</text>
 </g>
@@ -270,7 +270,7 @@ pytest -q</code></pre>
 <thead><tr><th>Symptom</th><th>Cause and fix</th></tr></thead>
 <tbody>
 <tr><td>“The Anthropic API key is invalid”</td><td>Check <code>ANTHROPIC_API_KEY</code> in <code>.env</code> and restart the server.</td></tr>
-<tr><td>Analysis returns 502</td><td>The AI provider rejected or rate-limited the request. The message says which; wait a minute and re-run.</td></tr>
+<tr><td>Analysis fails with a provider error</td><td>The AI provider rejected or rate-limited the request. The message says which; wait a minute and re-run.</td></tr>
 <tr><td>Voice button shows an error</td><td>Dictation uses the browser's Web Speech API. Use Chrome, Edge or Safari and allow the microphone.</td></tr>
 <tr><td>“Unsupported file type”</td><td>Upload PDF, DOCX, TXT, MD, CSV, PNG, JPG, WEBP or GIF, up to 15 MB each, 20 per matter.</td></tr>
 <tr><td>“Too many attempts”</td><td>Rate limits: 10 logins per minute per email and IP; 6 analyses or chats per minute per user.</td></tr>
@@ -381,7 +381,7 @@ PAGES["demo"] = {
 <tr><td>Fixed sample text and file names</td><td>Your own story, dictation, pasted screenshots and uploaded files</td></tr>
 <tr><td>A 3-second animation</td><td>About 1 to 3 minutes of document reading and live legal research by Claude</td></tr>
 <tr><td>Sample citation badges</td><td>Badges computed by <code>verifier.py</code> from the sources actually retrieved</td></tr>
-<tr><td>JSON tab</td><td>The exact contract returned by <code>POST /api/matters/{{id}}/analyses</code></td></tr>
+<tr><td>JSON tab</td><td>The contract in <code>output</code> of <code>GET /api/analyses/{{id}}</code> once the job is done</td></tr>
 </tbody></table></div>
 <p><a class="btn primary" href="quickstart.html">Run the real app</a> <a class="btn secondary" href="how-it-works.html">How the analysis works</a></p>
 """,
@@ -404,7 +404,7 @@ PAGES["how-it-works"] = {
 <li><h3>Research and write</h3><p>Claude (default <code>claude-opus-5-5</code>) runs with the server-side <code>web_search</code> tool, limited to Indian legal domains, and returns one JSON object that matches the contract.</p></li>
 <li><h3>Parse and repair</h3><p>The JSON is extracted from the response. If it is malformed, a fast model makes one repair attempt; otherwise the user is asked to re-run.</p></li>
 <li><h3>Verify</h3><p>The citation gate labels every section and precedent, and the law-era check flags code mismatches.</p></li>
-<li><h3>Store and show</h3><p>The output, sources, verification, model, prompt version, tokens and duration are saved as a new version and rendered as tabs.</p></li>
+<li><h3>Store and show</h3><p>Steps 2 to 5 run as a background job. The output, sources, verification, model, prompt version, tokens and duration are saved on the job's row, marked <code>done</code>, and the polling browser renders the tabs.</p></li>
 </ol>
 
 <h2>Law-era rules</h2>
@@ -468,10 +468,11 @@ PAGES["how-it-works"] = {
 <div class="table-wrap"><table>
 <thead><tr><th>Failure</th><th>Behaviour</th></tr></thead>
 <tbody>
-<tr><td>Invalid API key</td><td>HTTP 502 with “The Anthropic API key is invalid”</td></tr>
-<tr><td>Provider rate limit</td><td>HTTP 502 asking to retry in a minute; the SDK already retries twice</td></tr>
+<tr><td>Invalid API key</td><td>Job <code>failed</code> with “The Anthropic API key is invalid”</td></tr>
+<tr><td>Provider rate limit</td><td>Job <code>failed</code> asking to retry in a minute; the SDK already retries twice</td></tr>
 <tr><td>Malformed JSON</td><td>One automatic repair with a fast model, then a clear “run it again” error</td></tr>
 <tr><td>Response cut off at the token limit</td><td>Logged; usually caught by JSON repair</td></tr>
+<tr><td>Server restarts during a job</td><td>Job marked failed after 15 minutes with “interrupted, run it again”</td></tr>
 <tr><td>No API key</td><td>Demo mode: fixed sample with a warning banner</td></tr>
 </tbody></table></div>
 """,
@@ -508,9 +509,9 @@ PAGES["architecture"] = {
 <ol class="steps">
 <li><h3>Browser</h3><p><code>POST /api/matters/42/analyses</code> with the session cookie and <code>X-Requested-With: fetch</code>.</p></li>
 <li><h3>Guards</h3><p>CSRF header check, session decode, per-user rate limit, and ownership of matter 42.</p></li>
-<li><h3>Service</h3><p><code>run_analysis()</code> builds content blocks and calls Claude. FastAPI runs this sync handler in its thread pool, so other requests stay responsive.</p></li>
-<li><h3>Verify and persist</h3><p>The verifier annotates the output; a new <code>Analysis</code> row is committed and the matter is marked analysed.</p></li>
-<li><h3>Render</h3><p>The browser receives the analysis JSON and renders the tabs; no page reload.</p></li>
+<li><h3>Job created</h3><p>A <code>pending</code> <code>Analysis</code> row is saved with the next version number and an input snapshot, and the API returns <code>202</code> straight away.</p></li>
+<li><h3>Background job</h3><p><code>run_job()</code> runs after the response in its own DB session: marks the job <code>running</code>, builds content blocks, calls Claude, verifies, and saves <code>done</code> or <code>failed</code>.</p></li>
+<li><h3>Poll and render</h3><p>The browser polls <code>GET /api/analyses/{{id}}</code> every 3 seconds and renders the tabs when done. Reloading the page resumes watching the running job.</p></li>
 </ol>
 
 <h2>Data model</h2>
@@ -520,10 +521,10 @@ PAGES["architecture"] = {
 <tr><td><code>users</code></td><td>id, name, email (unique), password_hash, bar_enrolment_no, state_bar, created_at</td></tr>
 <tr><td><code>matters</code></td><td>id, owner_id → users, title, state, court_level, side, offence_date, narrative, status, created_at, updated_at</td></tr>
 <tr><td><code>documents</code></td><td>id, matter_id → matters, filename, content_type, kind, size_bytes, sha256, storage_path, extracted_text</td></tr>
-<tr><td><code>analyses</code></td><td>id, matter_id, version, model, prompt_version, input_snapshot, output (JSON), sources (JSON), verification (JSON), is_demo, input_tokens, output_tokens, duration_ms</td></tr>
+<tr><td><code>analyses</code></td><td>id, matter_id, version, status (pending | running | done | failed), error, model, prompt_version, input_snapshot, output (JSON), sources (JSON), verification (JSON), is_demo, input_tokens, output_tokens, duration_ms</td></tr>
 <tr><td><code>messages</code></td><td>id, matter_id, role, content, sources (JSON), model, created_at</td></tr>
 </tbody></table></div>
-<p>Foreign keys cascade on delete, so deleting a matter removes its documents, analyses and messages; the files on disk are deleted too. SQLite runs in WAL mode with foreign keys enforced.</p>
+<p>Foreign keys cascade on delete, so deleting a matter removes its documents, analyses and messages; the files on disk are deleted too. SQLite enforces foreign keys and waits up to 10 seconds on locks; WAL mode is optional (<code>SQLITE_WAL</code>). New columns are added automatically on start-up for databases created by older versions.</p>
 
 <h2>Project layout</h2>
 <pre><span class="lang">text</span><code>nyayasathi/
@@ -533,14 +534,16 @@ PAGES["architecture"] = {
 │   ├── services/   analysis.py  llm.py  prompts.py  verifier.py  documents.py  export.py  demo.py
 │   ├── templates/  base.html  landing.html  auth.html  app.html
 │   └── static/     css/app.css  js/app.js  js/auth.js
+├── deploy/pythonanywhere/  setup.sh  update.sh  backup.sh
 ├── docs/           this documentation site (GitHub Pages)
 ├── scripts/        build_docs.py  docs_pages.py
-├── tests/          test_app.py  test_llm_parsing.py
+├── tests/          test_app.py  test_jobs.py  test_llm_parsing.py
+├── .github/workflows/tests.yml
 ├── Dockerfile  render.yaml  requirements.txt  .env.example</code></pre>
 
 <h2>Design decisions</h2>
 <details class="acc"><summary>Why SQLite?</summary><div class="acc-body"><p>Zero setup, one file, easy backup, and ample for a single server in a pilot. Everything goes through SQLAlchemy, so moving to PostgreSQL is a <code>DATABASE_URL</code> change plus a migration tool. Move before running more than one instance.</p></div></details>
-<details class="acc"><summary>Why a synchronous analysis request?</summary><div class="acc-body"><p>Simplest reliable path for v0.1: no queue, no worker, no polling state. The trade-off is a 1 to 3 minute open request. v0.2 moves analysis to a background job with streamed progress.</p></div></details>
+<details class="acc"><summary>Why in-process background jobs instead of a queue?</summary><div class="acc-body"><p>Hosts like PythonAnywhere cut off long requests, so the analysis cannot be one 3-minute request. FastAPI background tasks plus a status row in SQLite need no extra service and survive page reloads. The trade-off: a restart interrupts running jobs (they are marked failed after 15 minutes), and it suits a single instance. A durable queue (Celery or Temporal) comes with multiple instances.</p></div></details>
 <details class="acc"><summary>Why server-rendered pages and vanilla JS?</summary><div class="acc-body"><p>No build step, fast first load, easy to host anywhere, and nothing for a small team to maintain. The JSON API is complete, so a React or mobile client can be added without backend changes.</p></div></details>
 <details class="acc"><summary>Why live web search instead of our own law corpus?</summary><div class="acc-body"><p>It gives current law on day one without building parsers for India Code and gazettes. The cost is less control and per-request latency. The roadmap adds a versioned, point-in-time corpus as the primary source with web search as backup.</p></div></details>
 <details class="acc"><summary>Why Claude, and can it be swapped?</summary><div class="acc-body"><p>Strong long-document reading (including scanned PDFs), reliable structured output, and a built-in web search tool with citations. All model calls go through <code>services/llm.py</code>, so another provider can be added behind the same <code>run()</code> function.</p></div></details>
@@ -550,7 +553,7 @@ PAGES["architecture"] = {
 <thead><tr><th>Trigger</th><th>Change</th></tr></thead>
 <tbody>
 <tr><td>More than one app instance</td><td>PostgreSQL; S3-compatible storage for uploads; Redis for rate limits</td></tr>
-<tr><td>Long analyses tying up workers</td><td>Background jobs (Celery or Temporal) with server-sent progress</td></tr>
+<tr><td>Several instances, or jobs that must survive restarts</td><td>Durable queue (Celery or Temporal) with server-sent progress</td></tr>
 <tr><td>Cost or latency of research</td><td>Own law corpus with hybrid search; web search only for gaps</td></tr>
 <tr><td>Firms and teams</td><td>Organisations, roles, shared matters, audit log</td></tr>
 </tbody></table></div>
@@ -578,7 +581,7 @@ PAGES["api"] = {
 <h2>Errors</h2>
 <p>Errors return <code>{{"detail": "human-readable message"}}</code>. Validation errors return a list of field problems.</p>
 {_ERR.format(''.join(f'<tr><td><code>{c}</code></td><td>{w}</td></tr>' for c, w in [
-    ("400", "Nothing to analyse yet, or too many files"), ("401", "Not logged in or session expired"),
+    ("400", "Nothing to analyse yet, or too many files"), ("202", "Analysis job accepted (not an error)"), ("401", "Not logged in or session expired"),
     ("403", "Missing X-Requested-With header"), ("404", "Not found, or not yours (same response on purpose)"),
     ("409", "Email already registered"), ("413", "File larger than the limit"), ("415", "Unsupported file type"),
     ("422", "Invalid request body"), ("429", "Rate limit reached"), ("502", "AI provider error (message explains)")]))}
@@ -604,7 +607,7 @@ PAGES["api"] = {
 <tr><td><code>state</code>, <code>court_level</code></td><td>string</td><td>Optional</td></tr>
 <tr><td><code>offence_date</code></td><td>string <code>YYYY-MM-DD</code></td><td>Drives BNS vs IPC</td></tr>
 <tr><td><code>narrative</code></td><td>string ≤ 100,000</td><td>The story</td></tr></tbody></table><p>Returns the full matter (<code>201</code>).</p>''')}
-{endpoint("GET", "/api/matters/{id}", "Get a matter", "<p>Returns the matter with <code>documents</code>, <code>latest_analysis</code> and <code>messages</code>.</p>")}
+{endpoint("GET", "/api/matters/{id}", "Get a matter", "<p>Returns the matter with <code>documents</code>, <code>latest_analysis</code> (latest completed), <code>active_job</code> (a running analysis, if any) and <code>messages</code>.</p>")}
 {endpoint("PATCH", "/api/matters/{id}", "Update fields", '''<p>Send only the fields to change. The app autosaves with this endpoint.</p><pre><span class="lang">json</span><code>{"narrative": "Updated story…", "offence_date": "2026-03-10"}</code></pre>''')}
 {endpoint("DELETE", "/api/matters/{id}", "Delete a matter", "<p>Deletes the matter, its analyses, messages and stored files. Returns <code>204</code>.</p>")}
 
@@ -616,15 +619,17 @@ PAGES["api"] = {
 {endpoint("DELETE", "/api/documents/{id}", "Remove a file", "<p>Returns <code>204</code>.</p>")}
 
 <h2>Analyses</h2>
-{endpoint("POST", "/api/matters/{id}/analyses", "Run an analysis", '''<p>Synchronous; allow up to about 3 minutes (set client timeouts accordingly). Requires a narrative or at least one document.</p>
-<pre><span class="lang">json · 201</span><code>{
-  "id": 9, "version": 2, "model": "claude-opus-5-5", "prompt_version": "2026-12-13.1",
+{endpoint("POST", "/api/matters/{id}/analyses", "Start an analysis", '''<p>Starts a background job and returns <code>202</code> with <code>status: "pending"</code>. Poll <code>GET /api/analyses/{id}</code> until the status is <code>done</code> or <code>failed</code>; it usually takes 1 to 3 minutes. If a job is already running for the matter, that job is returned with <code>200</code>. Requires a narrative or at least one document.</p>
+<pre><span class="lang">json · 202</span><code>{"id": 9, "version": 2, "status": "pending", "error": "", "output": {}, "sources": [], …}</code></pre>''')}
+{endpoint("GET", "/api/analyses/{id}", "Poll a job", '''<p>Status moves <code>pending → running → done</code>, or <code>failed</code> with a human-readable <code>error</code>. A job stuck for 15 minutes (for example after a server restart) is marked failed.</p>
+<pre><span class="lang">json · 200 when done</span><code>{
+  "id": 9, "version": 2, "status": "done", "error": "", "model": "claude-opus-5-5", "prompt_version": "2026-12-13.1",
   "output": { "case_snapshot": {…}, "applicable_law": [{ "act": "BNS", "section": "318(4)", "_check": {"status": "verified", "verified_sources": ["https://…"]} }], … },
   "sources": [{"url": "https://indiacode.nic.in/…", "title": "…", "page_age": null}],
   "verification": {"counts": {"verified": 3, "unverified": 1, "no_source": 0}, "verified_ratio": 0.75, "warnings": [], "retrieved_source_count": 11},
   "is_demo": false, "input_tokens": 48211, "output_tokens": 6120, "duration_ms": 94211
 }</code></pre>''')}
-{endpoint("GET", "/api/matters/{id}/analyses", "List versions", "<p>All analysis versions for the matter, oldest first.</p>")}
+{endpoint("GET", "/api/matters/{id}/analyses", "List versions", "<p>All analysis versions for the matter, oldest first, including failed ones.</p>")}
 
 <h2>Chat and export</h2>
 {endpoint("POST", "/api/matters/{id}/chat", "Ask a follow-up", '''<pre><span class="lang">json</span><code>{"question": "Draft grounds for anticipatory bail."}</code></pre><p>Returns the saved question and answer: <code>[{role: "user", …}, {role: "assistant", content: "markdown…", sources: [{url, title, cited_text}], model}]</code>.</p>''')}
@@ -638,8 +643,8 @@ PAGES["api"] = {
 # --------------------------------------------------------------------------------------------- deployment
 PAGES["deployment"] = {
     "nav": "Deployment", "title": "Deployment and configuration",
-    "desc": "Deploy NyayaSathi with Docker or Render, configure environment variables, publish these docs with GitHub Pages, and a production checklist.",
-    "lede": "NyayaSathi ships as one Docker image. Give it a persistent disk for the SQLite file and uploads, an API key and a secret, and it runs anywhere.",
+    "desc": "Deploy NyayaSathi on PythonAnywhere, Docker or Render, configure environment variables, publish these docs with GitHub Pages, and a production checklist.",
+    "lede": "Deploy the app on PythonAnywhere with two scripts, or anywhere Docker runs. Publish these docs on GitHub Pages from the /docs folder.",
     "read": "6 min read",
     "body": f"""
 <h2>Environment variables</h2>
@@ -658,9 +663,37 @@ PAGES["deployment"] = {
 <tr><td><code>DATABASE_URL</code></td><td><code>sqlite:///data/nyayasathi.db</code></td><td>Any SQLAlchemy URL</td></tr>
 <tr><td><code>UPLOAD_DIR</code></td><td><code>data/uploads</code></td><td>File storage path</td></tr>
 <tr><td><code>MAX_UPLOAD_MB</code></td><td><code>15</code></td><td>Per file</td></tr>
+<tr><td><code>ANALYSIS_BACKGROUND</code></td><td><code>true</code></td><td>Run analyses as background jobs the browser polls</td></tr>
+<tr><td><code>SQLITE_WAL</code></td><td><code>false</code></td><td>WAL journal mode; keep off on network filesystems such as PythonAnywhere</td></tr>
 </tbody></table></div>
 <p>Generate a secret with:</p>
 <pre><span class="lang">bash</span><code>python -c "import secrets; print(secrets.token_urlsafe(48))"</code></pre>
+
+<h2>PythonAnywhere</h2>
+<p>FastAPI runs on PythonAnywhere's ASGI hosting (beta), set up from a Bash console with the <code>pa</code> tool. Two scripts in <code>deploy/pythonanywhere/</code> do the work. The full guide is <a href="{REPO_URL}/blob/main/DEPLOY_PYTHONANYWHERE.md">DEPLOY_PYTHONANYWHERE.md</a>.</p>
+<ol class="steps">
+<li><h3>Create an API token</h3><p>On PythonAnywhere: <strong>Account → API Token → Create a new API token</strong>. Then open a <em>new</em> Bash console so it picks up the token.</p></li>
+<li><h3>Clone and run the setup script</h3>
+<pre><span class="lang">bash</span><code>git clone {REPO_URL}.git
+cd nyayasathi
+bash deploy/pythonanywhere/setup.sh       <span class="c"># EU server: add &lt;username&gt;.eu.pythonanywhere.com</span></code></pre>
+<p>It creates a virtualenv, installs dependencies, writes <code>.env</code> with a generated secret (asking for your Anthropic key), checks the app starts, and creates the site with:</p>
+<pre><span class="lang">text</span><code>~/.virtualenvs/nyayasathi/bin/uvicorn --app-dir ~/nyayasathi --uds ${{DOMAIN_SOCKET}} --proxy-headers --forwarded-allow-ips='*' app.main:app</code></pre></li>
+<li><h3>Open the site</h3><p>Visit <code>https://&lt;username&gt;.pythonanywhere.com</code>. <code>/healthz</code> shows <code>"demo_mode": false</code> once the key is set.</p></li>
+<li><h3>Update after each push</h3>
+<pre><span class="lang">bash</span><code>cd ~/nyayasathi &amp;&amp; bash deploy/pythonanywhere/update.sh</code></pre></li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>PythonAnywhere constraint</th><th>How NyayaSathi handles it</th></tr></thead>
+<tbody>
+<tr><td>Long web requests are cut off</td><td>Analyses run as background jobs; the browser polls <code>GET /api/analyses/{{id}}</code> every 3 seconds</td></tr>
+<tr><td>Server starts outside the project folder</td><td><code>.env</code> and the database are found from the project path, not the working directory</td></tr>
+<tr><td>Network filesystem</td><td>SQLite WAL is off by default (<code>SQLITE_WAL=false</code>), with a busy timeout</td></tr>
+<tr><td>Behind a proxy</td><td><code>--proxy-headers</code> so rate limits see the real client IP</td></tr>
+<tr><td>Free accounts reach allow-listed sites only</td><td><code>api.anthropic.com</code> is on the allow-list; web search runs on Anthropic's side</td></tr>
+<tr><td>No static file mappings for ASGI sites</td><td>FastAPI serves <code>/static</code> itself</td></tr>
+</tbody></table></div>
+<p>Schedule <code>deploy/pythonanywhere/backup.sh</code> daily from the <strong>Tasks</strong> page to keep 14 copies of the database and uploads.</p>
 
 <h2>Render (one click)</h2>
 <ol class="steps">
@@ -807,7 +840,7 @@ PAGES["roadmap"] = {
 <thead><tr><th>Item</th><th>Why</th><th>Status</th></tr></thead>
 <tbody>
 <tr><td>Fact-sheet confirmation before analysis</td><td>The advocate fixes extracted facts first; the biggest quality lever</td><td><span class="badge info">Next</span></td></tr>
-<tr><td>Background jobs with streamed progress</td><td>No more 3-minute open requests</td><td><span class="badge info">Next</span></td></tr>
+<tr><td>Background analysis jobs with polling</td><td>No 3-minute open requests; works on PythonAnywhere</td><td><span class="badge ok">Shipped v0.1.1</span></td></tr>
 <tr><td>Clarifying-questions loop</td><td>Answer the model's questions, then re-run only affected blocks</td><td><span class="badge info">Next</span></td></tr>
 <tr><td>Evaluation gold set</td><td>300 anonymised matters with advocate-written answer keys</td><td><span class="badge gold">In design</span></td></tr>
 <tr><td>Bar enrolment verification and MFA</td><td>Keep the product advocate-only and secure</td><td><span class="badge gold">In design</span></td></tr>
@@ -866,6 +899,16 @@ PAGES["changelog"] = {
     "lede": "Notable changes to NyayaSathi, newest first.",
     "read": "2 min read",
     "body": """
+<h2 id="v0-1-1">v0.1.1 · 13 December 2026</h2>
+<p><span class="badge info">Deployment</span></p>
+<ul>
+<li>Analyses now run as background jobs; <code>POST /api/matters/{id}/analyses</code> returns <code>202</code> and the browser polls the new <code>GET /api/analyses/{id}</code></li>
+<li>Running analyses resume in the UI after a page reload; stale jobs are marked failed after 15 minutes</li>
+<li>PythonAnywhere support: <code>deploy/pythonanywhere/setup.sh</code>, <code>update.sh</code>, <code>backup.sh</code> and a step-by-step guide</li>
+<li><code>.env</code> is read from the project folder whatever the working directory; SQLite WAL is optional (off by default); automatic column migration</li>
+<li>GitHub Actions workflow runs the tests and checks the docs are rebuilt</li>
+</ul>
+
 <h2 id="v0-1-0">v0.1.0 · 13 December 2026</h2>
 <p><span class="badge ok">First release</span></p>
 <h3>Product</h3>

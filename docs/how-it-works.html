@@ -62,7 +62,7 @@
 <li><h3>Research and write</h3><p>Claude (default <code>claude-opus-5-5</code>) runs with the server-side <code>web_search</code> tool, limited to Indian legal domains, and returns one JSON object that matches the contract.</p></li>
 <li><h3>Parse and repair</h3><p>The JSON is extracted from the response. If it is malformed, a fast model makes one repair attempt; otherwise the user is asked to re-run.</p></li>
 <li><h3>Verify</h3><p>The citation gate labels every section and precedent, and the law-era check flags code mismatches.</p></li>
-<li><h3>Store and show</h3><p>The output, sources, verification, model, prompt version, tokens and duration are saved as a new version and rendered as tabs.</p></li>
+<li><h3>Store and show</h3><p>Steps 2 to 5 run as a background job. The output, sources, verification, model, prompt version, tokens and duration are saved on the job's row, marked <code>done</code>, and the polling browser renders the tabs.</p></li>
 </ol>
 
 <h2>Law-era rules</h2>
@@ -126,10 +126,11 @@
 <div class="table-wrap"><table>
 <thead><tr><th>Failure</th><th>Behaviour</th></tr></thead>
 <tbody>
-<tr><td>Invalid API key</td><td>HTTP 502 with “The Anthropic API key is invalid”</td></tr>
-<tr><td>Provider rate limit</td><td>HTTP 502 asking to retry in a minute; the SDK already retries twice</td></tr>
+<tr><td>Invalid API key</td><td>Job <code>failed</code> with “The Anthropic API key is invalid”</td></tr>
+<tr><td>Provider rate limit</td><td>Job <code>failed</code> asking to retry in a minute; the SDK already retries twice</td></tr>
 <tr><td>Malformed JSON</td><td>One automatic repair with a fast model, then a clear “run it again” error</td></tr>
 <tr><td>Response cut off at the token limit</td><td>Logged; usually caught by JSON repair</td></tr>
+<tr><td>Server restarts during a job</td><td>Job marked failed after 15 minutes with “interrupted, run it again”</td></tr>
 <tr><td>No API key</td><td>Demo mode: fixed sample with a warning banner</td></tr>
 </tbody></table></div>
 

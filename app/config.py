@@ -24,7 +24,8 @@ DEFAULT_LEGAL_DOMAINS = [
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    # Always read the project's .env, whatever directory the server is started from (PythonAnywhere starts elsewhere).
+    model_config = SettingsConfigDict(env_file=str(BASE_DIR / ".env"), env_file_encoding="utf-8", extra="ignore")
 
     app_name: str = "NyayaSathi"
     environment: str = "development"  # development | production
@@ -39,6 +40,14 @@ class Settings(BaseSettings):
     upload_dir: Path = BASE_DIR / "data" / "uploads"
     max_upload_mb: int = 15
     max_files_per_matter: int = 20
+    # WAL needs shared memory and is unsafe on network filesystems (e.g. PythonAnywhere home dirs). Off by default.
+    sqlite_wal: bool = False
+
+    # Run analyses as background jobs the browser polls (needed on hosts that cut off long requests).
+    # Set false only on a host with no thread support, where requests may run for several minutes.
+    analysis_background: bool = True
+    # A job still "running" after this long is treated as interrupted (e.g. the server restarted).
+    analysis_stale_minutes: int = 15
 
     # AI
     anthropic_api_key: str = ""

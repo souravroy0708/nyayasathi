@@ -23,7 +23,9 @@ def _sqlite_pragmas(dbapi_conn, _):  # pragma: no cover - driver hook
     if settings.database_url.startswith("sqlite"):
         cur = dbapi_conn.cursor()
         cur.execute("PRAGMA foreign_keys=ON")
-        cur.execute("PRAGMA journal_mode=WAL")
+        cur.execute("PRAGMA busy_timeout=10000")  # wait instead of failing when a background job is writing
+        if settings.sqlite_wal:
+            cur.execute("PRAGMA journal_mode=WAL")
         cur.close()
 
 
@@ -46,3 +48,24 @@ def init_db() -> None:
     from . import models  # noqa: F401  (register models)
 
     Base.metadata.create_all(bind=engine)
+    _add_missing_columns()
+
+
+# Lightweight forward-only migrations for SQLite databases created by older versions.
+_COLUMN_ADDITIONS = {
+    "analyses": {
+        "status": "VARCHAR(20) NOT NULL DEFAULT 'done'",
+        "error": "TEXT NOT NULL DEFAULT ''",
+    },
+}
+
+
+def _add_missing_columns() -> None:
+    if not settings.database_url.startswith("sqlite"):
+        return
+    with engine.begin() as conn:
+        for table, columns in _COLUMN_ADDITIONS.items():
+            existing = {row[1] for row in conn.exec_driver_sql(f"PRAGMA table_info({table})")}
+            for name, ddl in columns.items():
+                if name not in existing:
+                    conn.exec_driver_sql(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}")
