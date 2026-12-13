@@ -9,7 +9,8 @@ def _lst(items) -> str:
 
 def _src(item: dict) -> str:
     check = (item.get("_check") or {}).get("status", "")
-    mark = {"verified": "verified", "unverified": "NOT VERIFIED", "no_source": "NO SOURCE"}.get(check, "")
+    mark = {"verified": "verified", "site_match": "SITE SEEN, PAGE NOT CONFIRMED", "unverified": "NOT VERIFIED",
+            "no_source": "NO SOURCE"}.get(check, "")
     links = ", ".join(item.get("sources") or [])
     return f" _[{mark}{': ' + links if links else ''}]_" if mark else ""
 

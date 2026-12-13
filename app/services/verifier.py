@@ -1,6 +1,8 @@
 """Deterministic checks run on every analysis before the advocate sees it.
 
 1. Citation gate: a source URL counts as verified only if web search actually retrieved it in this run.
+   When the provider only reports the website of each result (Gemini's redirect links), a cited URL on a
+   searched website is labelled "site_match": weaker than verified, stronger than unverified.
 2. Law-era check: BNS for offences before 1 July 2024 (or IPC after) is flagged.
 3. Unsupported items: sections and precedents with no verified source are marked for manual checking.
 """
@@ -21,11 +23,26 @@ def normalize_url(url: str) -> str:
     return f"{host}{path}{query}"
 
 
-def _check_sources(item: dict, retrieved: set[str]) -> dict:
+def _host(url: str) -> str:
+    try:
+        return urlsplit(url.strip()).netloc.lower().removeprefix("www.")
+    except ValueError:
+        return ""
+
+
+def _on_site(host: str, domains: set[str]) -> bool:
+    return bool(host) and any(host == d or host.endswith("." + d) for d in domains)
+
+
+def _check_sources(item: dict, retrieved: set[str], domains: set[str] | None = None) -> dict:
     urls = [u for u in item.get("sources") or [] if isinstance(u, str) and u.strip()]
     verified = [u for u in urls if normalize_url(u) in retrieved]
+    site = [u for u in urls if domains and _on_site(_host(u), domains)]
     if verified:
         status = "verified"
+    elif site:
+        status = "site_match"  # the website was searched in this run, but the exact page can't be confirmed
+        verified = site
     elif urls:
         status = "unverified"  # model gave URLs it did not retrieve in this run
     else:
@@ -44,26 +61,27 @@ def _parse_date(value: str) -> date | None:
 
 def verify(output: dict, retrieved_sources: list[dict], offence_date: str = "") -> dict:
     retrieved = {normalize_url(s["url"]) for s in retrieved_sources if s.get("url")}
+    domains = {s["domain"].removeprefix("www.") for s in retrieved_sources if s.get("domain")}
     warnings: list[str] = []
-    counts = {"verified": 0, "unverified": 0, "no_source": 0}
+    counts = {"verified": 0, "site_match": 0, "unverified": 0, "no_source": 0}
 
     def tally(item: dict) -> None:
         counts[item["_check"]["status"]] += 1
 
     for law in output.get("applicable_law") or []:
         if isinstance(law, dict):
-            tally(_check_sources(law, retrieved))
+            tally(_check_sources(law, retrieved, domains))
 
     for prec in output.get("precedents") or []:
         if isinstance(prec, dict):
-            tally(_check_sources(prec, retrieved))
+            tally(_check_sources(prec, retrieved, domains))
             if prec["_check"]["status"] != "verified":
                 warnings.append(f"Precedent not confirmed by a retrieved source: {prec.get('name', '(unnamed)')}. Check before relying on it.")
 
     for side in ("opponent_view", "client_view"):
         for arg in (output.get(side) or {}).get("arguments") or []:
             if isinstance(arg, dict):
-                _check_sources(arg, retrieved)
+                _check_sources(arg, retrieved, domains)
 
     off = _parse_date(offence_date)
     if off:

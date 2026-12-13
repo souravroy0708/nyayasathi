@@ -14,13 +14,13 @@ Total time: about 20 minutes.
 
 - A **GitHub** account.
 - A **PythonAnywhere** account (pythonanywhere.com, or eu.pythonanywhere.com for the EU server).
-- An **Anthropic API key** from https://console.anthropic.com/ (optional: without it the app runs in demo mode).
+- An AI key. **Free:** a Gemini key from https://aistudio.google.com/apikey (sign in with Google → **Create API key**). **Paid:** an Anthropic key from https://console.anthropic.com/. With neither, the app runs in demo mode.
 
 Things to know about PythonAnywhere:
 
 1. **FastAPI runs on PythonAnywhere's ASGI hosting, which is in beta.** It is set up from a Bash console with the `pa` tool, not from the Web tab, and it may not show on the Web tab. PythonAnywhere says the commands may still change.
 2. **Long requests are cut off.** That is why analyses run as **background jobs** that the browser polls (already built in; `ANALYSIS_BACKGROUND=true`).
-3. **Free accounts can only reach allow-listed sites.** `api.anthropic.com` is on the allow-list, so the AI works from a free account. Claude's web search runs on Anthropic's side, so no other sites are needed.
+3. **Free accounts can only reach allow-listed sites.** Both `api.anthropic.com` and Google's `*.googleapis.com` (used by Gemini) are on the allow-list. Web search runs on the AI provider's side, so no other sites are needed.
 4. **Disk space is limited** (512 MB on the free plan). Uploaded PDFs and images count towards it.
 
 ---
@@ -79,7 +79,7 @@ The script:
 
 1. Creates a virtualenv at `~/.virtualenvs/nyayasathi` (Python 3.13, 3.12 or 3.11).
 2. Installs `requirements.txt` and the `pythonanywhere` command-line tool.
-3. Writes `.env` with a generated `SECRET_KEY` and production settings, and asks for your Anthropic key (input is hidden; press Enter to skip for demo mode).
+3. Writes `.env` with a generated `SECRET_KEY` and production settings, and asks for a **Gemini key (free)** or, if you skip it, an Anthropic key. Input is hidden; press Enter twice for demo mode.
 4. Checks that the app starts and creates the SQLite database.
 5. Creates the ASGI website, or reloads it if it already exists, with this command:
 
@@ -95,7 +95,7 @@ Check the deployment:
 
 ```bash
 curl https://<username>.pythonanywhere.com/healthz
-# {"status":"ok","demo_mode":false,"analysis_model":"claude-opus-5-5"}
+# {"status":"ok","demo_mode":false,"provider":"gemini","analysis_model":"gemini-flash-latest"}
 ```
 
 `"demo_mode": true` means the API key is missing; see Troubleshooting.
@@ -178,7 +178,9 @@ Logs (Files tab, or `tail -f` in a console):
 | --- | --- |
 | `No PythonAnywhere API token found` | Create the token (Account → API Token), then open a **new** Bash console. |
 | `pa website create` says ASGI sites aren't available for your account | ASGI hosting is in beta. Use **Send feedback** on PythonAnywhere to ask for access, or upgrade your plan. |
-| `/healthz` shows `"demo_mode": true` | Put the key in `~/nyayasathi/.env` as `ANTHROPIC_API_KEY=...`, then `pa website reload`. |
+| `/healthz` shows `"demo_mode": true` | Put a key in `~/nyayasathi/.env` (`GEMINI_API_KEY=...` or `ANTHROPIC_API_KEY=...`), then `pa website reload`. |
+| "Gemini's free-tier limit was reached" | Free Gemini keys allow a limited number of requests per minute and per day. Wait, or add billing in Google AI Studio. |
+| "Live web research was not available on your AI plan" | Your Gemini project has no Google Search grounding quota left. The analysis still ran but nothing could be checked against a source. |
 | Site shows an error page | Read the error log above. Check by hand: `cd ~/nyayasathi && ~/.virtualenvs/nyayasathi/bin/python -c "import app.main"` |
 | `Set a strong SECRET_KEY before running in production` | `.env` still has the placeholder secret. Generate one: `python3 -c "import secrets; print(secrets.token_urlsafe(48))"` |
 | Can't log in; the browser drops the cookie | `COOKIE_SECURE=true` needs HTTPS. Always use the `https://` address. |
@@ -192,7 +194,7 @@ Logs (Files tab, or `tail -f` in a console):
 
 ## Going live with real client data
 
-- [ ] An Anthropic plan with zero data retention.
+- [ ] A paid AI plan that does not use your data for training: Anthropic with zero data retention, or Gemini **paid** tier. Do not put real client data through Gemini's free tier.
 - [ ] `ENVIRONMENT=production`, a unique `SECRET_KEY`, `COOKIE_SECURE=true` (the setup script sets these).
 - [ ] Daily backups scheduled and tested (restore one).
 - [ ] Privacy policy, terms, and a grievance contact published (DPDP Act 2023 and Rules 2025).

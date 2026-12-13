@@ -36,6 +36,15 @@
   <p class="lede">Notable changes to NyayaSathi, newest first.</p>
   <div class="meta-line"><span>Updated 13 Dec 2026</span><span>2 min read</span><span>Applies to v0.1</span></div>
   
+<h2 id="v0-1-2">v0.1.2 · 14 December 2026</h2>
+<p><span class="badge info">AI providers</span></p>
+<ul>
+<li>Google Gemini support with Google Search grounding, PDFs and images; choose with <code>AI_PROVIDER</code> (auto, gemini, anthropic)</li>
+<li>Free-tier friendly: if Gemini search quota is unavailable, the analysis runs without search and warns</li>
+<li>New citation label <span class="badge warn">site seen</span> for searched websites when the exact page can't be matched</li>
+<li><code>/healthz</code> reports the active provider; setup script asks for a Gemini key first</li>
+</ul>
+
 <h2 id="v0-1-1">v0.1.1 · 13 December 2026</h2>
 <p><span class="badge info">Deployment</span></p>
 <ul>

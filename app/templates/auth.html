@@ -2,35 +2,70 @@
 {% block title %}{{ 'Log in' if mode == 'login' else 'Create account' }} · {{ app_name }}{% endblock %}
 {% block body_class %}auth-page{% endblock %}
 {% block content %}
-<main class="auth-wrap">
-  <div class="auth-card glass">
+<div class="auth-split">
+  <aside class="auth-aside" aria-hidden="true">
     {% include "_logo.html" %}
-    {% if mode == 'login' %}
-      <h1>Welcome back</h1>
-      <p class="muted">Log in to your matters.</p>
-    {% else %}
-      <h1>Create your advocate account</h1>
-      <p class="muted">Your matters stay private to your account.</p>
-    {% endif %}
-
-    <form id="auth-form" data-mode="{{ mode }}" novalidate>
-      {% if mode == 'register' %}
-      <label>Full name<input name="name" autocomplete="name" required minlength="2" placeholder="Adv. Priya Sharma"></label>
-      <div class="two">
-        <label>Bar enrolment no. <span class="opt">(optional)</span><input name="bar_enrolment_no" placeholder="D/1234/2016"></label>
-        <label>State Bar Council <span class="opt">(optional)</span><input name="state_bar" placeholder="Telangana"></label>
+    <div>
+      <div class="aside-copy">
+        <h2>The first pass on every matter, <em>done properly.</em></h2>
+        <p>Sections, both sides of the argument and a lawful strategy, with every authority traced to its source.</p>
+        <ul class="aside-points">
+          <li><span class="pi"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7 20h10M4 8h16M7 8l-3 6a3 2 0 0 0 6 0zM17 8l-3 6a3 2 0 0 0 6 0z"/></svg></span>
+            <div><b>Two-sided analysis</b>The opponent's best case, answered point by point.</div></li>
+          <li><span class="pi"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+            <div><b>Verified citations</b>Authorities checked against sources found during research.</div></li>
+          <li><span class="pi"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+            <div><b>Private by matter</b>Only you can see your matters and files.</div></li>
+        </ul>
       </div>
-      {% endif %}
-      <label>Email<input name="email" type="email" autocomplete="email" required placeholder="you@chambers.in"></label>
-      <label>Password<input name="password" type="password" autocomplete="{{ 'current-password' if mode == 'login' else 'new-password' }}" required minlength="{{ 1 if mode == 'login' else 8 }}" placeholder="{{ 'Your password' if mode == 'login' else 'At least 8 characters' }}"></label>
-      <p class="form-error" role="alert" hidden></p>
-      <button class="btn primary lg block" type="submit">{{ 'Log in' if mode == 'login' else 'Create account' }}</button>
-    </form>
+      <div class="aside-card">
+        <div class="row"><span class="chip gold">BNS 318(4)</span><span class="grow">Cheating · earlier IPC 420</span><span class="badge ok">verified</span></div>
+        <div class="row"><span class="chip gold">BNS 316(2)</span><span class="grow">Criminal breach of trust · earlier IPC 406</span><span class="badge ok">verified</span></div>
+        <div class="row"><span class="chip teal">Next step</span><span class="grow">Anticipatory bail under BNSS s.482</span></div>
+      </div>
+    </div>
+    <div class="aside-foot">For enrolled advocates. AI-assisted research; verify before filing.</div>
+  </aside>
 
-    <p class="switch">
-      {% if mode == 'login' %}New here? <a href="/register">Create an account</a>{% else %}Already registered? <a href="/login">Log in</a>{% endif %}
-    </p>
-  </div>
-</main>
+  <main class="auth-main">
+    <div class="auth-card">
+      {% include "_logo.html" %}
+      {% if mode == 'login' %}
+        <h1>Welcome back</h1>
+        <p class="sub">Log in to continue with your matters.</p>
+      {% else %}
+        <h1>Create your account</h1>
+        <p class="sub">Start analysing matters in a few minutes. Free to try.</p>
+      {% endif %}
+
+      <form id="auth-form" data-mode="{{ mode }}" novalidate>
+        {% if mode == 'register' %}
+        <label>Full name<input name="name" autocomplete="name" required minlength="2" placeholder="Adv. Priya Sharma"></label>
+        <div class="two">
+          <label><span class="lbl">Bar enrolment no. <span class="opt">Optional</span></span><input name="bar_enrolment_no" placeholder="TS/1234/2016"></label>
+          <label><span class="lbl">State Bar Council <span class="opt">Optional</span></span><input name="state_bar" placeholder="Telangana"></label>
+        </div>
+        {% endif %}
+        <label>Work email<input name="email" type="email" autocomplete="email" required placeholder="you@chambers.in"></label>
+        <label>Password
+          <span class="pw-wrap">
+            <input name="password" type="password" autocomplete="{{ 'current-password' if mode == 'login' else 'new-password' }}" required minlength="{{ 1 if mode == 'login' else 8 }}" placeholder="{{ 'Your password' if mode == 'login' else 'At least 8 characters' }}">
+            <button type="button" class="icon-btn pw-toggle" aria-label="Show password" title="Show password">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </span>
+          {% if mode == 'register' %}<span class="field-hint">Use 8 or more characters. A short phrase works well.</span>{% endif %}
+        </label>
+        <p class="form-error" role="alert" hidden></p>
+        <button class="btn primary lg block" type="submit">{{ 'Log in' if mode == 'login' else 'Create account' }}</button>
+      </form>
+
+      <p class="switch">
+        {% if mode == 'login' %}New to {{ app_name }}? <a href="/register">Create an account</a>{% else %}Already have an account? <a href="/login">Log in</a>{% endif %}
+      </p>
+      {% if mode == 'register' %}<p class="auth-legal">By creating an account you confirm you are an enrolled advocate or work under one, and that AI output will be reviewed before use.</p>{% endif %}
+    </div>
+  </main>
+</div>
 {% endblock %}
-{% block scripts %}<script src="/static/js/auth.js?v=1" defer></script>{% endblock %}
+{% block scripts %}<script src="/static/js/auth.js?v=2" defer></script>{% endblock %}

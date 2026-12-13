@@ -1,47 +1,117 @@
 {% extends "base.html" %}
 {% block body_class %}landing{% endblock %}
 {% block content %}
-<header class="nav">
+<header class="nav" id="nav">
   {% include "_logo.html" %}
-  <nav>
-    <a href="/login" class="btn ghost">Log in</a>
-    <a href="/register" class="btn primary">Create advocate account</a>
+  <nav aria-label="Primary">
+    <div class="nav-links"><a href="#features">Product</a><a href="#how">How it works</a><a href="#trust">Trust</a></div>
+    <a href="/login" class="btn ghost sm">Log in</a>
+    <a href="/register" class="btn primary sm">Get started</a>
   </nav>
 </header>
 
-<main class="hero">
-  <div class="hero-copy">
-    <span class="eyebrow">For enrolled advocates · BNS · BNSS · BSA</span>
-    <h1>Your case, <em>both sides</em>, cited.</h1>
-    <p class="lead">Tell the client's story, drop in the FIR and screenshots. NyayaSathi maps the sections, builds the prosecution's strongest case, answers it point by point, and gives you a lawful strategy, with every authority checked against a live source.</p>
+<main>
+  <section class="hero">
+    <span class="eyebrow"><b>NEW</b> Built for BNS, BNSS and BSA</span>
+    <h1>Your case. <em>Both sides.</em> Cited.</h1>
+    <p class="lead">NyayaSathi reads the client's story, the FIR and every screenshot, then builds the prosecution's strongest case, answers it point by point, and recommends a lawful strategy. Every authority is checked against a live source.</p>
     <div class="cta">
-      <a href="/register" class="btn primary lg">Start a matter</a>
+      <a href="/register" class="btn primary lg">Start your first matter
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       <a href="/login" class="btn ghost lg">I have an account</a>
     </div>
     <ul class="trust">
-      <li>Old IPC/CrPC equivalents shown</li>
-      <li>Citations verified at research time</li>
-      <li>Speak, type, paste or upload</li>
+      <li><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4 4 10-10"/></svg>Old IPC/CrPC numbers shown alongside</li>
+      <li><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4 4 10-10"/></svg>Citations verified at research time</li>
+      <li><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4 4 10-10"/></svg>Private to your account</li>
     </ul>
+  </section>
+
+  <div class="shot-wrap" aria-hidden="true">
+    <div class="shot"><div class="shot-inner">
+      <div class="shot-bar"><i></i><i></i><i></i><span>nyayasathi.app/app</span></div>
+      <div class="shot-body">
+        <div class="shot-side">
+          <div class="s-new">+ New matter</div>
+          <div class="s-item on"><b>State v. Ramesh Kumar</b>Defence · analysed</div>
+          <div class="s-item"><b>Lakshmi v. Neighbour</b>Complainant · draft</div>
+          <div class="s-item"><b>Cyber PS Pune 45/2024</b>Defence · analysed</div>
+        </div>
+        <div class="shot-main">
+          <div class="shot-title">State v. Ramesh Kumar <span class="chip gold" style="margin-left:8px">v2</span></div>
+          <div class="shot-stats">
+            <div class="shot-stat"><small>Law in force</small><b>BNS 2023</b></div>
+            <div class="shot-stat"><small>Sections</small><b>2</b></div>
+            <div class="shot-stat"><small>Verified</small><b style="color:var(--ok)">5 / 6</b></div>
+            <div class="shot-stat"><small>Confidence</small><b>Medium</b></div>
+          </div>
+          <div class="shot-tabs"><span>Overview</span><span>Applicable law</span><span class="on">Prosecution view</span><span>Defence view</span><span>Strategy</span></div>
+          <div class="shot-duel">
+            <div class="shot-card opp"><div class="top"><span class="chip violet">O1</span><span class="pill strong">strong</span></div>No steel was supplied despite full payment of ₹4,50,000.</div>
+            <div class="shot-card cli"><div class="top"><span class="chip teal">Our answer</span><span class="pill strong">strong</span></div>Failed deal, part repaid: no dishonest intent when the promise was made.</div>
+          </div>
+          <div class="shot-law"><span class="chip gold">BNS 318(4)</span><span class="grow">Cheating · earlier IPC 420</span><span class="badge ok">verified</span></div>
+          <div class="shot-law"><span class="chip gold">BNSS 482</span><span class="grow">Anticipatory bail · earlier CrPC 438</span><span class="badge ok">verified</span></div>
+        </div>
+      </div>
+    </div></div>
   </div>
 
-  <div class="hero-card glass" aria-hidden="true">
-    <div class="hc-head"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="hc-title">Case brief · v1</span></div>
-    <div class="hc-row"><span class="chip gold">BNS 318(4)</span><span class="muted">Cheating · earlier IPC 420</span><span class="badge ok">verified</span></div>
-    <div class="hc-row"><span class="chip gold">BNS 316(2)</span><span class="muted">Criminal breach of trust · earlier IPC 406</span><span class="badge ok">verified</span></div>
-    <div class="hc-split">
-      <div><h4>Opponent</h4><p>No goods supplied after full payment. <span class="pill strong">strong</span></p></div>
-      <div><h4>Our answer</h4><p>Failed deal, part repaid: no dishonest intent at the start. <span class="pill strong">strong</span></p></div>
+  <section class="section" id="features">
+    <div class="section-head">
+      <span class="kicker">Product</span>
+      <h2>Everything for the first hearing, <em>on one page</em></h2>
+      <p>From a frightened phone call to a brief you can argue, without switching tools.</p>
     </div>
-    <div class="hc-row"><span class="chip teal">Next</span><span class="muted">Anticipatory bail · BNSS s.482</span></div>
-  </div>
+    <div class="features">
+      <article><div class="f-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+        <h3>Speak, type, paste or drop</h3><p>Dictate in English, Hindi, Telugu and six more languages. Paste chats and screenshots, drop FIR scans and PDFs.</p></article>
+      <article><div class="f-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7 20h10M4 8h16M7 8l-3 6a3 2 0 0 0 6 0zM17 8l-3 6a3 2 0 0 0 6 0z"/></svg></div>
+        <h3>Two-sided by design</h3><p>The other side's case is argued to win. Your side must answer each point, and unanswered points are shown as risks.</p></article>
+      <article><div class="f-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <h3>Citation gate</h3><p>A section or precedent is marked verified only if its source was retrieved during research. Everything else is flagged.</p></article>
+      <article><div class="f-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <h3>Right law for the date</h3><p>BNS for offences from 1 July 2024, IPC before it, with old and new section numbers side by side.</p></article>
+      <article><div class="f-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/></svg></div>
+        <h3>Ask follow-ups</h3><p>“What if the injury is simple hurt?” Answers stay grounded in the matter and cite their sources.</p></article>
+      <article><div class="f-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></div>
+        <h3>Brief, ready to export</h3><p>Eight blocks every time: law, ingredients, both sides, precedents, strategy and gaps. Download or print.</p></article>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="section-head">
+      <span class="kicker">How it works</span>
+      <h2>Four steps, <em>minutes</em> not hours</h2>
+    </div>
+    <ol class="steps-row">
+      <li><h3>Tell the story</h3><p>In any order, in your own words. Autosaves as you type.</p></li>
+      <li><h3>Attach the evidence</h3><p>FIR, notices, medical reports, chats. Scans are read directly.</p></li>
+      <li><h3>Get both sides</h3><p>Sections with ingredients, the opponent's best case, your answers.</p></li>
+      <li><h3>Act with confidence</h3><p>Strategy with legal basis, timing and risk. Then refine in chat.</p></li>
+    </ol>
+  </section>
+
+  <section class="section" id="trust">
+    <div class="section-head">
+      <span class="kicker">Trust</span>
+      <h2>Built for advocates who <em>can't afford</em> to be wrong</h2>
+      <p>Your matters are private to your account. The AI shows its working, flags what it could not confirm, and never suggests anything unlawful.</p>
+    </div>
+  </section>
+
+  <div class="cta-band"><div class="cta-card">
+    <h2>Start with one <em>real</em> matter</h2>
+    <p>Create an account, tell the story, and see the first brief in a few minutes.</p>
+    <a href="/register" class="btn primary lg">Create your advocate account</a>
+  </div></div>
 </main>
 
-<section class="features">
-  <article class="glass"><h3>One page, every input</h3><p>Type or dictate in English, Hindi and more. Paste chats, drop PDFs, FIR scans and screenshots.</p></article>
-  <article class="glass"><h3>Two-sided by design</h3><p>A prosecution view argued to win, and a defence view that must answer each point.</p></article>
-  <article class="glass"><h3>Latest law, not memory</h3><p>Sections and precedents are researched live from official and established legal sources.</p></article>
-</section>
-
-<footer class="foot">AI-assisted analysis for advocates. Not a substitute for professional judgement. Verify before filing.</footer>
+<footer class="foot">
+  <span>© {{ app_name }} · AI-assisted analysis for enrolled advocates. Verify every authority before relying on it.</span>
+  <nav><a href="/login">Log in</a><a href="/register">Sign up</a><a href="/api/docs">API</a></nav>
+</footer>
+<script>
+  (function () { var n = document.getElementById("nav"); function s() { n.classList.toggle("scrolled", window.scrollY > 8); } s(); window.addEventListener("scroll", s, { passive: true }); })();
+</script>
 {% endblock %}

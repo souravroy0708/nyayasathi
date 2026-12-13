@@ -36,7 +36,7 @@ def execute(matter: Matter, analysis: Analysis) -> None:
         time.sleep(1.2)  # let the UI show its progress state
         output = copy.deepcopy(DEMO_ANALYSIS)
         verification = verify(output, [], matter.offence_date)
-        verification["warnings"].insert(0, "DEMO MODE: no ANTHROPIC_API_KEY is set. This is a fixed sample, not an analysis of your matter.")
+        verification["warnings"].insert(0, "DEMO MODE: no AI key is set (ANTHROPIC_API_KEY or GEMINI_API_KEY). This is a fixed sample, not an analysis of your matter.")
         analysis.model, analysis.output, analysis.sources = "demo", output, []
         analysis.verification, analysis.is_demo = verification, True
         return
@@ -53,13 +53,13 @@ def execute(matter: Matter, analysis: Analysis) -> None:
         ),
     }]
     content.extend(to_content_blocks(matter.documents))
-    content.append({"type": "text", "text": "Now research with web_search as needed and return only the JSON object."})
+    content.append({"type": "text", "text": "Now research with web search as needed and return only the JSON object."})
 
     result = llm.run(
         system=analysis_system_prompt(),
         messages=[{"role": "user", "content": content}],
-        model=settings.analysis_model,
         max_tokens=settings.analysis_max_tokens,
+        purpose="analysis",
     )
     try:
         output = llm.parse_json_object(result.text)
@@ -73,7 +73,14 @@ def execute(matter: Matter, analysis: Analysis) -> None:
     analysis.model = result.model
     analysis.output = output
     analysis.sources = result.sources
-    analysis.verification = verify(output, result.sources, matter.offence_date)
+    verification = verify(output, result.sources, matter.offence_date)
+    if result.search_unavailable:
+        verification["warnings"].insert(0, "Live web research was not available on your AI plan for this run, so no "
+                                           "authority could be checked against a source. Verify everything manually.")
+    elif result.provider == "gemini":
+        verification["warnings"].append("Gemini returns search results as Google redirect links, so citations are "
+                                        "matched to the website searched (\"site seen\"), not the exact page.")
+    analysis.verification = verification
     analysis.input_tokens, analysis.output_tokens = result.input_tokens, result.output_tokens
     analysis.duration_ms = result.duration_ms
 
@@ -134,8 +141,8 @@ def run_chat(matter: Matter, question: str) -> tuple[str, list[dict], str]:
     result = llm.run(
         system=chat_system_prompt(matter_text, analysis_json),
         messages=history,
-        model=settings.chat_model,
         max_tokens=settings.chat_max_tokens,
+        purpose="chat",
     )
     retrieved = {s["url"] for s in result.sources}
     sources = [c for c in result.cited if c["url"] in retrieved] or result.sources[:8]

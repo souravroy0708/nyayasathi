@@ -100,6 +100,6 @@ def test_verifier():
     v = verify(out, [{"url": "https://indiacode.nic.in/x"}], offence_date="2026-01-01")
     assert out["applicable_law"][0]["_check"]["status"] == "verified"
     assert out["applicable_law"][1]["_check"]["status"] == "unverified"
-    assert v["counts"] == {"verified": 1, "unverified": 1, "no_source": 1}
+    assert v["counts"] == {"verified": 1, "site_match": 0, "unverified": 1, "no_source": 1}
     assert any("IPC s.420" in w for w in v["warnings"])
     assert normalize_url("https://WWW.Example.com/a/") == "example.com/a"

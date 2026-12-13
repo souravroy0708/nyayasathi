@@ -88,6 +88,6 @@ DEMO_ANALYSIS = {
 }
 
 DEMO_CHAT_REPLY = (
-    "**Demo mode** is on because no `ANTHROPIC_API_KEY` is set, so this is a placeholder reply.\n\n"
-    "Add your key to `.env` and restart the server to get real, researched answers grounded in your matter."
+    "**Demo mode** is on because no AI key is set, so this is a placeholder reply.\n\n"
+    "Add `GEMINI_API_KEY` (free tier) or `ANTHROPIC_API_KEY` to `.env` and restart the server to get real, researched answers."
 )

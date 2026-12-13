@@ -353,6 +353,7 @@
   function checkBadge(item) {
     const s = item && item._check && item._check.status;
     if (s === "verified") return h("span", { class: "badge ok", title: "Source retrieved during research" }, "verified");
+    if (s === "site_match") return h("span", { class: "badge warn", title: "This website was searched in this run, but the exact page could not be confirmed" }, "site seen");
     if (s === "unverified") return h("span", { class: "badge warn", title: "URL given but not retrieved in this run" }, "check source");
     if (s === "no_source") return h("span", { class: "badge bad", title: "No source found: verify manually" }, "no source");
     return null;
@@ -395,6 +396,7 @@
     banner.append(h("div", { class: "vb-stats" },
       h("strong", {}, "Citation check"),
       h("span", { class: "badge ok" }, `${c.verified || 0} verified`),
+      c.site_match ? h("span", { class: "badge warn" }, `${c.site_match} site seen`) : null,
       h("span", { class: "badge warn" }, `${c.unverified || 0} check source`),
       h("span", { class: "badge bad" }, `${c.no_source || 0} no source`),
       h("span", { class: "muted" }, `${v.retrieved_source_count || 0} sources researched`),

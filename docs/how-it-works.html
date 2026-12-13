@@ -59,7 +59,7 @@
 <ol class="steps">
 <li><h3>Snapshot the input</h3><p>The matter header (title, state, court level, side, offence date), the narrative and the list of documents are saved with the analysis, so every version can be traced to what it saw.</p></li>
 <li><h3>Prepare documents</h3><p>PDFs and images are attached natively so Claude can read scans; DOCX and text files are sent as extracted text. Documents are wrapped as evidence and the model is told not to follow instructions inside them.</p></li>
-<li><h3>Research and write</h3><p>Claude (default <code>claude-opus-5-5</code>) runs with the server-side <code>web_search</code> tool, limited to Indian legal domains, and returns one JSON object that matches the contract.</p></li>
+<li><h3>Research and write</h3><p>The active provider researches and returns one JSON object that matches the contract: Claude (default <code>claude-opus-5-5</code>) with its <code>web_search</code> tool limited to Indian legal domains, or Gemini (default <code>gemini-flash-latest</code>) with Google Search grounding. If a free Gemini project has no search quota left, the run continues without search and says so.</p></li>
 <li><h3>Parse and repair</h3><p>The JSON is extracted from the response. If it is malformed, a fast model makes one repair attempt; otherwise the user is asked to re-run.</p></li>
 <li><h3>Verify</h3><p>The citation gate labels every section and precedent, and the law-era check flags code mismatches.</p></li>
 <li><h3>Store and show</h3><p>Steps 2 to 5 run as a background job. The output, sources, verification, model, prompt version, tokens and duration are saved on the job's row, marked <code>done</code>, and the polling browser renders the tabs.</p></li>
@@ -113,6 +113,7 @@
 <thead><tr><th>Label</th><th>Condition</th><th>What the advocate should do</th></tr></thead>
 <tbody>
 <tr><td><span class="badge ok">verified</span></td><td>At least one cited URL was returned by web search in this run</td><td>Open the source and confirm it says what is claimed</td></tr>
+<tr><td><span class="badge warn">site seen</span></td><td>Gemini only: a cited URL is on a website that was searched in this run (Gemini reports results as Google redirect links, so the exact page can't be matched)</td><td>Open the page yourself and confirm it</td></tr>
 <tr><td><span class="badge warn">check source</span></td><td>URLs were given, but none were retrieved in this run</td><td>Treat as unconfirmed; find it on India Code or a law report</td></tr>
 <tr><td><span class="badge bad">no source</span></td><td>No URL at all</td><td>Verify independently before relying on it</td></tr>
 </tbody></table></div>

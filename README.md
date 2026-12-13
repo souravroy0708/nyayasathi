@@ -23,7 +23,7 @@ Every section and precedent is passed through a **citation gate**: a source coun
 | --- | --- |
 | Backend + API | Python 3.11+, FastAPI, SQLAlchemy 2 |
 | Database | SQLite (single file, no setup) |
-| AI | Anthropic Claude (`claude-opus-5-5` for analysis, `claude-sonnet-5-5` for chat) with the server-side **web search** tool, restricted by default to Indian legal sources |
+| AI | **Google Gemini** (free tier, Google Search grounding) or **Anthropic Claude** (`claude-opus-5-5` / `claude-sonnet-5-5`, web search tool restricted to Indian legal sources). Pick with `AI_PROVIDER` |
 | Documents | PDFs and images go to Claude natively (it reads scanned and handwritten FIRs); DOCX/TXT are extracted |
 | Frontend | Server-rendered Jinja pages with vanilla JS and CSS (no build step). Voice input uses the browser's Web Speech API (Chrome, Edge, Safari) |
 | Auth | Email + password (PBKDF2), JWT in an HttpOnly cookie, CSRF header check, rate limits |
@@ -36,7 +36,7 @@ cd nyayasathi
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env               # then put your key in ANTHROPIC_API_KEY
+cp .env.example .env               # then set GEMINI_API_KEY (free) or ANTHROPIC_API_KEY
 uvicorn app.main:app --reload
 ```
 
@@ -45,7 +45,7 @@ Open http://localhost:8000, create an account, start a matter.
 - **No API key?** The app runs in **demo mode** and returns a clearly-labelled fixed sample, so you can click through the whole UI.
 - **API docs:** http://localhost:8000/api/docs (Swagger UI).
 
-Get an Anthropic API key at https://console.anthropic.com/.
+Free option: get a Gemini key at https://aistudio.google.com/apikey and set `GEMINI_API_KEY`. Paid option: an Anthropic key from https://console.anthropic.com/. On Gemini's free tier Google may use prompts to improve its products, so use test data only.
 
 ## Tests
 
@@ -98,7 +98,10 @@ All settings are environment variables (see `.env.example`):
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | empty | Empty = demo mode |
+| `AI_PROVIDER` | `auto` | `auto`, `gemini` or `anthropic`. Auto uses Anthropic if its key is set, else Gemini |
+| `GEMINI_API_KEY` | empty | Free-tier key from Google AI Studio |
+| `GEMINI_MODEL` / `GEMINI_CHAT_MODEL` | `gemini-flash-latest` | Gemini models for analysis and chat |
+| `ANTHROPIC_API_KEY` | empty | Claude key. No key for either provider = demo mode |
 | `ANALYSIS_MODEL` | `claude-opus-5-5` | Model for the full analysis |
 | `CHAT_MODEL` | `claude-sonnet-5-5` | Model for follow-up chat and JSON repair |
 | `WEB_SEARCH_ENABLED` | `true` | Live legal research |
@@ -127,7 +130,7 @@ app/
     pages.py            /, /login, /register, /app
   services/
     prompts.py          Versioned system prompts and the output JSON schema
-    llm.py              Claude client: web search tool, pause_turn loop, JSON parsing
+    llm.py              Claude and Gemini clients behind one run(): search, attachments, JSON parsing
     analysis.py         Orchestrates analysis and chat
     documents.py        Upload validation, text extraction, Claude content blocks
     verifier.py         Citation gate and law-era checks

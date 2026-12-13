@@ -49,21 +49,49 @@ class Settings(BaseSettings):
     # A job still "running" after this long is treated as interrupted (e.g. the server restarted).
     analysis_stale_minutes: int = 15
 
-    # AI
+    # AI provider: "auto" picks Anthropic if its key is set, otherwise Gemini if its key is set, otherwise demo mode.
+    ai_provider: str = "auto"  # auto | anthropic | gemini
+
+    # Anthropic (Claude)
     anthropic_api_key: str = ""
     analysis_model: str = "claude-opus-5-5"
     chat_model: str = "claude-sonnet-5-5"
+
+    # Google Gemini (has a free tier: create a key at https://aistudio.google.com/apikey)
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-flash-latest"
+    gemini_chat_model: str = "gemini-flash-latest"
+
     analysis_max_tokens: int = 16000
     chat_max_tokens: int = 4000
     web_search_enabled: bool = True
-    web_search_max_uses: int = 8
-    # Comma-separated list. Empty string = search the whole web.
+    web_search_max_uses: int = 8  # Anthropic only
+    # Comma-separated list. Empty string = search the whole web. (Anthropic only; Gemini searches all of Google.)
     web_search_allowed_domains: str = ",".join(DEFAULT_LEGAL_DOMAINS)
 
     @property
+    def provider(self) -> str:
+        """The provider actually in use: anthropic, gemini, or none (demo mode)."""
+        choice = self.ai_provider.strip().lower()
+        has = {"anthropic": bool(self.anthropic_api_key.strip()), "gemini": bool(self.gemini_api_key.strip())}
+        if choice in has:
+            return choice if has[choice] else "none"
+        if has["anthropic"]:
+            return "anthropic"
+        if has["gemini"]:
+            return "gemini"
+        return "none"
+
+    @property
     def demo_mode(self) -> bool:
-        """With no API key, the app returns a clearly-labelled sample analysis."""
-        return not self.anthropic_api_key.strip()
+        """With no API key for the chosen provider, the app returns a clearly-labelled sample analysis."""
+        return self.provider == "none"
+
+    def model_for(self, purpose: str) -> str:
+        """Model name for 'analysis' or 'chat' on the active provider."""
+        if self.provider == "gemini":
+            return self.gemini_model if purpose == "analysis" else self.gemini_chat_model
+        return self.analysis_model if purpose == "analysis" else self.chat_model
 
     @property
     def allowed_domains(self) -> list[str]:

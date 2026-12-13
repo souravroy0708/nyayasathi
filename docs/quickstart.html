@@ -39,7 +39,7 @@
 <h2>Prerequisites</h2>
 <ul>
 <li>Python 3.11+ and Git</li>
-<li>An Anthropic API key from <a href="https://console.anthropic.com/">console.anthropic.com</a> (optional for demo mode)</li>
+<li>An AI key (optional for demo mode): a <strong>free</strong> Gemini key from <a href="https://aistudio.google.com/apikey">Google AI Studio</a>, or an Anthropic key from <a href="https://console.anthropic.com/">console.anthropic.com</a></li>
 <li>Chrome, Edge or Safari if you want voice dictation</li>
 </ul>
 
@@ -52,15 +52,17 @@ cd nyayasathi</code></pre></li>
 <pre><span class="lang">bash</span><code>python -m venv .venv
 source .venv/bin/activate        <span class="c"># Windows: .venv\Scripts\activate</span>
 pip install -r requirements.txt</code></pre></li>
-<li><h3>Add your API key</h3>
+<li><h3>Add an API key</h3>
 <pre><span class="lang">bash</span><code>cp .env.example .env
-<span class="c"># then edit .env and set:</span>
-ANTHROPIC_API_KEY=sk-ant-...</code></pre></li>
+<span class="c"># then edit .env and set ONE of:</span>
+GEMINI_API_KEY=...          <span class="c"># free tier, Google AI Studio</span>
+ANTHROPIC_API_KEY=sk-ant-... <span class="c"># paid</span></code></pre></li>
 <li><h3>Start the server</h3>
 <pre><span class="lang">bash</span><code>uvicorn app.main:app --reload</code></pre>
 <p>Open <code>http://localhost:8000</code>. Interactive API docs are at <code>/api/docs</code>.</p></li>
 </ol>
-<div class="callout tip"><svg class="ci" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg><div><p><strong>No key yet?</strong> Leave <code>ANTHROPIC_API_KEY</code> empty. The app shows a <em>Demo mode</em> badge and returns a fixed, clearly-labelled sample so you can click through every screen.</p></div></div>
+<div class="callout warn"><svg class="ci" viewBox="0 0 24 24"><path d="M12 3l10 18H2z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M12 10v5M12 18v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><div><p><strong>Gemini free tier:</strong> Google may use free-tier prompts to improve its products, and daily request limits are low. Use it with test matters only, never real client data.</p></div></div>
+<div class="callout tip"><svg class="ci" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg><div><p><strong>No key yet?</strong> Leave both keys empty. The app shows a <em>Demo mode</em> badge and returns a fixed, clearly-labelled sample so you can click through every screen.</p></div></div>
 
 <h2>Your first matter</h2>
 <ol class="steps">
@@ -79,7 +81,8 @@ pytest -q</code></pre>
 <div class="table-wrap"><table>
 <thead><tr><th>Symptom</th><th>Cause and fix</th></tr></thead>
 <tbody>
-<tr><td>“The Anthropic API key is invalid”</td><td>Check <code>ANTHROPIC_API_KEY</code> in <code>.env</code> and restart the server.</td></tr>
+<tr><td>“The Anthropic API key is invalid” / “The Gemini API key is invalid”</td><td>Check the key in <code>.env</code> and restart the server.</td></tr>
+<tr><td>“Gemini's free-tier limit was reached”</td><td>Free keys allow a limited number of requests per minute and per day. Wait, or enable billing in Google AI Studio.</td></tr>
 <tr><td>Analysis fails with a provider error</td><td>The AI provider rejected or rate-limited the request. The message says which; wait a minute and re-run.</td></tr>
 <tr><td>Voice button shows an error</td><td>Dictation uses the browser's Web Speech API. Use Chrome, Edge or Safari and allow the microphone.</td></tr>
 <tr><td>“Unsupported file type”</td><td>Upload PDF, DOCX, TXT, MD, CSV, PNG, JPG, WEBP or GIF, up to 15 MB each, 20 per matter.</td></tr>

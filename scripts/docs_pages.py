@@ -140,7 +140,7 @@ PAGES["index"] = {
     </ul>
     <a class="btn secondary" href="how-it-works.html">How the analysis works</a>
   </div>
-  <figure><img src="assets/img/opponent-view.webp" alt="Prosecution view with each argument next to the defence answer" width="1070" height="1118" loading="lazy"><figcaption>Opponent view in the app (sample data)</figcaption></figure>
+  <figure><img src="assets/img/opponent-view.webp" alt="Prosecution view with each argument next to the defence answer" width="1040" height="1094" loading="lazy"><figcaption>Opponent view in the app (sample data)</figcaption></figure>
 </div></section>
 
 <section class="section"><div class="inner">
@@ -229,7 +229,7 @@ PAGES["quickstart"] = {
 <h2>Prerequisites</h2>
 <ul>
 <li>Python 3.11+ and Git</li>
-<li>An Anthropic API key from <a href="https://console.anthropic.com/">console.anthropic.com</a> (optional for demo mode)</li>
+<li>An AI key (optional for demo mode): a <strong>free</strong> Gemini key from <a href="https://aistudio.google.com/apikey">Google AI Studio</a>, or an Anthropic key from <a href="https://console.anthropic.com/">console.anthropic.com</a></li>
 <li>Chrome, Edge or Safari if you want voice dictation</li>
 </ul>
 
@@ -242,15 +242,17 @@ cd nyayasathi</code></pre></li>
 <pre><span class="lang">bash</span><code>python -m venv .venv
 source .venv/bin/activate        <span class="c"># Windows: .venv\\Scripts\\activate</span>
 pip install -r requirements.txt</code></pre></li>
-<li><h3>Add your API key</h3>
+<li><h3>Add an API key</h3>
 <pre><span class="lang">bash</span><code>cp .env.example .env
-<span class="c"># then edit .env and set:</span>
-ANTHROPIC_API_KEY=sk-ant-...</code></pre></li>
+<span class="c"># then edit .env and set ONE of:</span>
+GEMINI_API_KEY=...          <span class="c"># free tier, Google AI Studio</span>
+ANTHROPIC_API_KEY=sk-ant-... <span class="c"># paid</span></code></pre></li>
 <li><h3>Start the server</h3>
 <pre><span class="lang">bash</span><code>uvicorn app.main:app --reload</code></pre>
 <p>Open <code>http://localhost:8000</code>. Interactive API docs are at <code>/api/docs</code>.</p></li>
 </ol>
-{callout("tip", "<p><strong>No key yet?</strong> Leave <code>ANTHROPIC_API_KEY</code> empty. The app shows a <em>Demo mode</em> badge and returns a fixed, clearly-labelled sample so you can click through every screen.</p>")}
+{callout("warn", "<p><strong>Gemini free tier:</strong> Google may use free-tier prompts to improve its products, and daily request limits are low. Use it with test matters only, never real client data.</p>")}
+{callout("tip", "<p><strong>No key yet?</strong> Leave both keys empty. The app shows a <em>Demo mode</em> badge and returns a fixed, clearly-labelled sample so you can click through every screen.</p>")}
 
 <h2>Your first matter</h2>
 <ol class="steps">
@@ -269,7 +271,8 @@ pytest -q</code></pre>
 <div class="table-wrap"><table>
 <thead><tr><th>Symptom</th><th>Cause and fix</th></tr></thead>
 <tbody>
-<tr><td>“The Anthropic API key is invalid”</td><td>Check <code>ANTHROPIC_API_KEY</code> in <code>.env</code> and restart the server.</td></tr>
+<tr><td>“The Anthropic API key is invalid” / “The Gemini API key is invalid”</td><td>Check the key in <code>.env</code> and restart the server.</td></tr>
+<tr><td>“Gemini's free-tier limit was reached”</td><td>Free keys allow a limited number of requests per minute and per day. Wait, or enable billing in Google AI Studio.</td></tr>
 <tr><td>Analysis fails with a provider error</td><td>The AI provider rejected or rate-limited the request. The message says which; wait a minute and re-run.</td></tr>
 <tr><td>Voice button shows an error</td><td>Dictation uses the browser's Web Speech API. Use Chrome, Edge or Safari and allow the microphone.</td></tr>
 <tr><td>“Unsupported file type”</td><td>Upload PDF, DOCX, TXT, MD, CSV, PNG, JPG, WEBP or GIF, up to 15 MB each, 20 per matter.</td></tr>
@@ -333,7 +336,7 @@ PAGES["features"] = {
 </tbody></table></div>
 
 <h2>Citation gate</h2>
-<figure><img src="assets/img/results.webp" alt="Citation check strip showing counts of verified, check source and no source, with warnings" width="1440" height="360" loading="lazy"><figcaption>The citation check and warnings appear above every analysis.</figcaption></figure>
+<figure><img src="assets/img/results.webp" alt="Citation check strip showing counts of verified, check source and no source, with warnings" width="1156" height="270" loading="lazy"><figcaption>The citation check and warnings appear above every analysis.</figcaption></figure>
 <p>Each section and precedent is labelled by a deterministic check, not by the model's own claim. See <a href="how-it-works.html#the-citation-gate">how the gate works</a>.</p>
 
 <h2>Law-era awareness</h2>
@@ -401,7 +404,7 @@ PAGES["how-it-works"] = {
 <ol class="steps">
 <li><h3>Snapshot the input</h3><p>The matter header (title, state, court level, side, offence date), the narrative and the list of documents are saved with the analysis, so every version can be traced to what it saw.</p></li>
 <li><h3>Prepare documents</h3><p>PDFs and images are attached natively so Claude can read scans; DOCX and text files are sent as extracted text. Documents are wrapped as evidence and the model is told not to follow instructions inside them.</p></li>
-<li><h3>Research and write</h3><p>Claude (default <code>claude-opus-5-5</code>) runs with the server-side <code>web_search</code> tool, limited to Indian legal domains, and returns one JSON object that matches the contract.</p></li>
+<li><h3>Research and write</h3><p>The active provider researches and returns one JSON object that matches the contract: Claude (default <code>claude-opus-5-5</code>) with its <code>web_search</code> tool limited to Indian legal domains, or Gemini (default <code>gemini-flash-latest</code>) with Google Search grounding. If a free Gemini project has no search quota left, the run continues without search and says so.</p></li>
 <li><h3>Parse and repair</h3><p>The JSON is extracted from the response. If it is malformed, a fast model makes one repair attempt; otherwise the user is asked to re-run.</p></li>
 <li><h3>Verify</h3><p>The citation gate labels every section and precedent, and the law-era check flags code mismatches.</p></li>
 <li><h3>Store and show</h3><p>Steps 2 to 5 run as a background job. The output, sources, verification, model, prompt version, tokens and duration are saved on the job's row, marked <code>done</code>, and the polling browser renders the tabs.</p></li>
@@ -455,6 +458,7 @@ PAGES["how-it-works"] = {
 <thead><tr><th>Label</th><th>Condition</th><th>What the advocate should do</th></tr></thead>
 <tbody>
 <tr><td><span class="badge ok">verified</span></td><td>At least one cited URL was returned by web search in this run</td><td>Open the source and confirm it says what is claimed</td></tr>
+<tr><td><span class="badge warn">site seen</span></td><td>Gemini only: a cited URL is on a website that was searched in this run (Gemini reports results as Google redirect links, so the exact page can't be matched)</td><td>Open the page yourself and confirm it</td></tr>
 <tr><td><span class="badge warn">check source</span></td><td>URLs were given, but none were retrieved in this run</td><td>Treat as unconfirmed; find it on India Code or a law report</td></tr>
 <tr><td><span class="badge bad">no source</span></td><td>No URL at all</td><td>Verify independently before relying on it</td></tr>
 </tbody></table></div>
@@ -651,7 +655,10 @@ PAGES["deployment"] = {
 <div class="table-wrap"><table>
 <thead><tr><th>Variable</th><th>Default</th><th>Purpose</th></tr></thead>
 <tbody>
-<tr><td><code>ANTHROPIC_API_KEY</code></td><td>empty</td><td>Empty means demo mode</td></tr>
+<tr><td><code>AI_PROVIDER</code></td><td><code>auto</code></td><td><code>auto</code>, <code>gemini</code> or <code>anthropic</code>. Auto uses Anthropic if its key is set, else Gemini</td></tr>
+<tr><td><code>GEMINI_API_KEY</code></td><td>empty</td><td>Free-tier key from <a href="https://aistudio.google.com/apikey">Google AI Studio</a></td></tr>
+<tr><td><code>GEMINI_MODEL</code>, <code>GEMINI_CHAT_MODEL</code></td><td><code>gemini-flash-latest</code></td><td>Gemini models for analysis and chat</td></tr>
+<tr><td><code>ANTHROPIC_API_KEY</code></td><td>empty</td><td>Claude key. No key for either provider means demo mode</td></tr>
 <tr><td><code>ANALYSIS_MODEL</code></td><td><code>claude-opus-5-5</code></td><td>Model for full analyses</td></tr>
 <tr><td><code>CHAT_MODEL</code></td><td><code>claude-sonnet-5-5</code></td><td>Model for chat and JSON repair</td></tr>
 <tr><td><code>WEB_SEARCH_ENABLED</code></td><td><code>true</code></td><td>Live legal research</td></tr>
@@ -677,7 +684,7 @@ PAGES["deployment"] = {
 <pre><span class="lang">bash</span><code>git clone {REPO_URL}.git
 cd nyayasathi
 bash deploy/pythonanywhere/setup.sh       <span class="c"># EU server: add &lt;username&gt;.eu.pythonanywhere.com</span></code></pre>
-<p>It creates a virtualenv, installs dependencies, writes <code>.env</code> with a generated secret (asking for your Anthropic key), checks the app starts, and creates the site with:</p>
+<p>It creates a virtualenv, installs dependencies, writes <code>.env</code> with a generated secret (asking for a free Gemini key, or an Anthropic key), checks the app starts, and creates the site with:</p>
 <pre><span class="lang">text</span><code>~/.virtualenvs/nyayasathi/bin/uvicorn --app-dir ~/nyayasathi --uds ${{DOMAIN_SOCKET}} --proxy-headers --forwarded-allow-ips='*' app.main:app</code></pre></li>
 <li><h3>Open the site</h3><p>Visit <code>https://&lt;username&gt;.pythonanywhere.com</code>. <code>/healthz</code> shows <code>"demo_mode": false</code> once the key is set.</p></li>
 <li><h3>Update after each push</h3>
@@ -690,7 +697,7 @@ bash deploy/pythonanywhere/setup.sh       <span class="c"># EU server: add &lt;u
 <tr><td>Server starts outside the project folder</td><td><code>.env</code> and the database are found from the project path, not the working directory</td></tr>
 <tr><td>Network filesystem</td><td>SQLite WAL is off by default (<code>SQLITE_WAL=false</code>), with a busy timeout</td></tr>
 <tr><td>Behind a proxy</td><td><code>--proxy-headers</code> so rate limits see the real client IP</td></tr>
-<tr><td>Free accounts reach allow-listed sites only</td><td><code>api.anthropic.com</code> is on the allow-list; web search runs on Anthropic's side</td></tr>
+<tr><td>Free accounts reach allow-listed sites only</td><td><code>api.anthropic.com</code> and Google's <code>*.googleapis.com</code> (Gemini) are on the allow-list; web search runs on the provider's side</td></tr>
 <tr><td>No static file mappings for ASGI sites</td><td>FastAPI serves <code>/static</code> itself</td></tr>
 </tbody></table></div>
 <p>Schedule <code>deploy/pythonanywhere/backup.sh</code> daily from the <strong>Tasks</strong> page to keep 14 copies of the database and uploads.</p>
@@ -879,7 +886,8 @@ _FAQ = [
     ("Which languages can I dictate in?", "English (India), Hindi, Telugu, Tamil, Bengali, Marathi, Kannada, Gujarati and Malayalam, depending on your browser. The analysis is written in English."),
     ("Does it predict whether we will win?", "No. Outcome percentages invite false confidence. It rates arguments as strong, moderate or weak and lists the gaps instead."),
     ("Where is my data stored?", "In the SQLite database and upload folder on the server you deploy to. During analysis, content is sent to Anthropic's API; use a zero-retention plan for client data."),
-    ("Which AI model does it use?", "By default claude-opus-5-5 for analyses and claude-sonnet-5-5 for chat. Both are configurable, and all calls go through one module so a provider can be swapped."),
+    ("Which AI model does it use?", "Either Google Gemini (default gemini-flash-latest, free tier available) or Anthropic Claude (claude-opus-5-5 for analyses, claude-sonnet-5-5 for chat). Set AI_PROVIDER, or leave it on auto. All calls go through one module."),
+    ("Is there a free option?", "Yes. Create a Gemini key in Google AI Studio and set GEMINI_API_KEY. Free-tier limits are low and Google may use free-tier prompts to improve its products, so use test matters only."),
     ("How much does an analysis cost to run?", "It depends on document size and searches. Token use is stored with every analysis so you can measure cost per matter; WEB_SEARCH_MAX_USES caps searches."),
     ("Can I use it without an API key?", "Yes, in demo mode. You get a fixed, clearly-labelled sample so you can explore the interface."),
 ]
@@ -899,6 +907,15 @@ PAGES["changelog"] = {
     "lede": "Notable changes to NyayaSathi, newest first.",
     "read": "2 min read",
     "body": """
+<h2 id="v0-1-2">v0.1.2 · 14 December 2026</h2>
+<p><span class="badge info">AI providers</span></p>
+<ul>
+<li>Google Gemini support with Google Search grounding, PDFs and images; choose with <code>AI_PROVIDER</code> (auto, gemini, anthropic)</li>
+<li>Free-tier friendly: if Gemini search quota is unavailable, the analysis runs without search and warns</li>
+<li>New citation label <span class="badge warn">site seen</span> for searched websites when the exact page can't be matched</li>
+<li><code>/healthz</code> reports the active provider; setup script asks for a Gemini key first</li>
+</ul>
+
 <h2 id="v0-1-1">v0.1.1 · 13 December 2026</h2>
 <p><span class="badge info">Deployment</span></p>
 <ul>

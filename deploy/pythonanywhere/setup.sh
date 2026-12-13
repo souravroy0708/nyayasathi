@@ -49,10 +49,22 @@ ENV_FILE="$PROJECT_DIR/.env"
 if [ ! -f "$ENV_FILE" ]; then
   say "Creating $ENV_FILE"
   SECRET="$("$VENV/bin/python" -c 'import secrets; print(secrets.token_urlsafe(48))')"
-  printf 'Paste your Anthropic API key (input hidden; leave empty for demo mode): '
-  read -rs API_KEY || API_KEY=""
+  echo "AI provider: paste ONE key. Gemini has a free tier (https://aistudio.google.com/apikey);"
+  echo "Anthropic Claude needs paid credit. Input is hidden; press Enter to skip."
+  printf 'Gemini API key (free tier): '
+  read -rs GEMINI_KEY || GEMINI_KEY=""
   echo
+  API_KEY=""
+  if [ -z "$GEMINI_KEY" ]; then
+    printf 'Anthropic API key (leave empty for demo mode): '
+    read -rs API_KEY || API_KEY=""
+    echo
+  fi
   cat > "$ENV_FILE" <<EOF
+AI_PROVIDER=auto
+GEMINI_API_KEY=${GEMINI_KEY}
+GEMINI_MODEL=gemini-flash-latest
+GEMINI_CHAT_MODEL=gemini-flash-latest
 ANTHROPIC_API_KEY=${API_KEY}
 ANALYSIS_MODEL=claude-opus-5-5
 CHAT_MODEL=claude-sonnet-5-5

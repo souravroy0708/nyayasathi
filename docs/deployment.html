@@ -40,7 +40,10 @@
 <div class="table-wrap"><table>
 <thead><tr><th>Variable</th><th>Default</th><th>Purpose</th></tr></thead>
 <tbody>
-<tr><td><code>ANTHROPIC_API_KEY</code></td><td>empty</td><td>Empty means demo mode</td></tr>
+<tr><td><code>AI_PROVIDER</code></td><td><code>auto</code></td><td><code>auto</code>, <code>gemini</code> or <code>anthropic</code>. Auto uses Anthropic if its key is set, else Gemini</td></tr>
+<tr><td><code>GEMINI_API_KEY</code></td><td>empty</td><td>Free-tier key from <a href="https://aistudio.google.com/apikey">Google AI Studio</a></td></tr>
+<tr><td><code>GEMINI_MODEL</code>, <code>GEMINI_CHAT_MODEL</code></td><td><code>gemini-flash-latest</code></td><td>Gemini models for analysis and chat</td></tr>
+<tr><td><code>ANTHROPIC_API_KEY</code></td><td>empty</td><td>Claude key. No key for either provider means demo mode</td></tr>
 <tr><td><code>ANALYSIS_MODEL</code></td><td><code>claude-opus-5-5</code></td><td>Model for full analyses</td></tr>
 <tr><td><code>CHAT_MODEL</code></td><td><code>claude-sonnet-5-5</code></td><td>Model for chat and JSON repair</td></tr>
 <tr><td><code>WEB_SEARCH_ENABLED</code></td><td><code>true</code></td><td>Live legal research</td></tr>
@@ -66,7 +69,7 @@
 <pre><span class="lang">bash</span><code>git clone https://github.com/souravroy0708/nyayasathi.git
 cd nyayasathi
 bash deploy/pythonanywhere/setup.sh       <span class="c"># EU server: add &lt;username&gt;.eu.pythonanywhere.com</span></code></pre>
-<p>It creates a virtualenv, installs dependencies, writes <code>.env</code> with a generated secret (asking for your Anthropic key), checks the app starts, and creates the site with:</p>
+<p>It creates a virtualenv, installs dependencies, writes <code>.env</code> with a generated secret (asking for a free Gemini key, or an Anthropic key), checks the app starts, and creates the site with:</p>
 <pre><span class="lang">text</span><code>~/.virtualenvs/nyayasathi/bin/uvicorn --app-dir ~/nyayasathi --uds ${DOMAIN_SOCKET} --proxy-headers --forwarded-allow-ips='*' app.main:app</code></pre></li>
 <li><h3>Open the site</h3><p>Visit <code>https://&lt;username&gt;.pythonanywhere.com</code>. <code>/healthz</code> shows <code>"demo_mode": false</code> once the key is set.</p></li>
 <li><h3>Update after each push</h3>
@@ -79,7 +82,7 @@ bash deploy/pythonanywhere/setup.sh       <span class="c"># EU server: add &lt;u
 <tr><td>Server starts outside the project folder</td><td><code>.env</code> and the database are found from the project path, not the working directory</td></tr>
 <tr><td>Network filesystem</td><td>SQLite WAL is off by default (<code>SQLITE_WAL=false</code>), with a busy timeout</td></tr>
 <tr><td>Behind a proxy</td><td><code>--proxy-headers</code> so rate limits see the real client IP</td></tr>
-<tr><td>Free accounts reach allow-listed sites only</td><td><code>api.anthropic.com</code> is on the allow-list; web search runs on Anthropic's side</td></tr>
+<tr><td>Free accounts reach allow-listed sites only</td><td><code>api.anthropic.com</code> and Google's <code>*.googleapis.com</code> (Gemini) are on the allow-list; web search runs on the provider's side</td></tr>
 <tr><td>No static file mappings for ASGI sites</td><td>FastAPI serves <code>/static</code> itself</td></tr>
 </tbody></table></div>
 <p>Schedule <code>deploy/pythonanywhere/backup.sh</code> daily from the <strong>Tasks</strong> page to keep 14 copies of the database and uploads.</p>
