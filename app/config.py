@@ -98,6 +98,9 @@ class Settings(BaseSettings):
     ai_fallback_enabled: bool = True
 
     analysis_max_tokens: int = 16000
+    # Gemini runs analyses in two steps: research with Google Search (plain text), then the JSON with no tools.
+    analysis_two_step: bool = True
+    research_max_tokens: int = 6000
     chat_max_tokens: int = 4000
     web_search_enabled: bool = True
     web_search_max_uses: int = 8  # Anthropic only

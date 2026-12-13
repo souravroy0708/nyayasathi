@@ -937,6 +937,15 @@ PAGES["changelog"] = {
     "lede": "Notable changes to NyayaSathi, newest first.",
     "read": "2 min read",
     "body": """
+<h2 id="v0-1-10">v0.1.10 · 14 December 2026</h2>
+<p><span class="badge ok">Fix</span></p>
+<ul>
+<li>Gemini analyses now run in two steps, each given the full matter and every document: (1) research with Google Search, written as a plain-text memo with the URL behind each point; (2) the JSON opinion drafted from that memo with no tools and Gemini's JSON mode</li>
+<li>Fixes "Gemini returned no text (MALFORMED_FUNCTION_CALL)", which happened when one call had to search and return strict JSON at once</li>
+<li>Citations are checked against the pages the research step actually retrieved; if research fails, the opinion is still drafted and marked unverified</li>
+<li>Set <code>ANALYSIS_TWO_STEP=false</code> to go back to a single call</li>
+</ul>
+
 <h2 id="v0-1-9">v0.1.9 · 14 December 2026</h2>
 <p><span class="badge info">Product</span></p>
 <ul>

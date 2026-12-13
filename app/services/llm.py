@@ -43,20 +43,21 @@ class LLMResult:
 
 
 def run(system: str, messages: list[dict], model: str | None = None, max_tokens: int = 4000,
-        use_search: bool = True, purpose: str = "analysis", system_compact: str | None = None) -> LLMResult:
+        use_search: bool = True, purpose: str = "analysis", system_compact: str | None = None,
+        json_mode: bool = False, allow_fallback: bool = True) -> LLMResult:
     """Call the active provider. `model=None` picks the configured model for `purpose` (analysis | chat)."""
     primary = settings.provider
     try:
         return _run_provider(primary, system, messages, model or settings.model_for(purpose), max_tokens, use_search,
-                             system_compact)
+                             system_compact, json_mode)
     except LLMError as e:
         backup = settings.fallback_provider
-        if backup == "none" or e.kind not in ("limit", "unavailable"):
+        if not allow_fallback or backup == "none" or e.kind not in ("limit", "unavailable"):
             raise
         log.warning("%s failed (%s: %s); falling back to %s", primary, e.kind, e, backup)
         try:
             result = _run_provider(backup, system, messages, settings.model_for_provider(backup, purpose),
-                                   max_tokens, use_search, system_compact)
+                                   max_tokens, use_search, system_compact, json_mode)
         except LLMError as e2:
             raise LLMError(f"{e} The backup AI ({backup}) also failed: {e2}", kind=e2.kind) from e2
         result.fallback_from, result.fallback_reason = primary, e.kind
@@ -64,9 +65,9 @@ def run(system: str, messages: list[dict], model: str | None = None, max_tokens:
 
 
 def _run_provider(provider: str, system: str, messages: list[dict], model: str, max_tokens: int,
-                  use_search: bool, system_compact: str | None = None) -> LLMResult:
+                  use_search: bool, system_compact: str | None = None, json_mode: bool = False) -> LLMResult:
     if provider == "gemini":
-        return _run_gemini(system, messages, model, max_tokens, use_search)
+        return _run_gemini(system, messages, model, max_tokens, use_search, json_mode)
     if provider == "groq":  # small token budget: use the short prompt when the caller has one
         return _run_groq(system_compact or system, messages, model, max_tokens, use_search)
     return _run_anthropic(system, messages, model, max_tokens, use_search)
@@ -259,7 +260,8 @@ def _discover_gemini_models(client) -> list[str]:
     return _gemini_discovered
 
 
-def _run_gemini(system: str, messages: list[dict], model: str, max_tokens: int, use_search: bool) -> LLMResult:
+def _run_gemini(system: str, messages: list[dict], model: str, max_tokens: int, use_search: bool,
+                json_mode: bool = False) -> LLMResult:
     from google.genai import errors
 
     client = _gemini_client()
@@ -275,7 +277,7 @@ def _run_gemini(system: str, messages: list[dict], model: str, max_tokens: int, 
             continue
         tried.append(name)
         try:
-            result = _run_gemini_model(client, errors, system, messages, name, max_tokens, use_search)
+            result = _run_gemini_model(client, errors, system, messages, name, max_tokens, use_search, json_mode)
         except _ModelUnavailable as e:
             log.warning("Gemini model %s unavailable (%s); trying another", name, str(e)[:160])
             if i >= len(candidates) and not discovered:
@@ -291,7 +293,7 @@ def _run_gemini(system: str, messages: list[dict], model: str, max_tokens: int, 
 
 
 def _run_gemini_model(client, errors, system: str, messages: list[dict], model: str, max_tokens: int,
-                      use_search: bool) -> LLMResult:
+                      use_search: bool, json_mode: bool = False) -> LLMResult:
     from google.genai import types
 
     contents = _to_gemini_contents(messages)
@@ -304,6 +306,9 @@ def _run_gemini_model(client, errors, system: str, messages: list[dict], model: 
             system_instruction=system,
             max_output_tokens=max(max_tokens, 8000),
             tools=[types.Tool(google_search=types.GoogleSearch())] if with_search else None,
+            # JSON mode only without tools: the reply is then guaranteed to be a JSON object and the model cannot
+            # emit (malformed) function calls.
+            response_mime_type="application/json" if (json_mode and not with_search) else None,
         )
         return client.models.generate_content(model=model, contents=contents, config=config)
 

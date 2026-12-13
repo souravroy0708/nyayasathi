@@ -75,7 +75,7 @@ def test_trial_runs_once_per_ip(monkeypatch, live):
         assert again.status_code == 429 and again.json()["sample_url"] == "/sample"
         _ip(monkeypatch, "198.51.100.7")  # a different network gets its own trial
         assert c.post("/api/trial", json={"narrative": STORY}, headers=H).status_code == 202
-    assert live["n"] == 2
+    assert live["n"] == 4  # two trials, each a research call and a drafting call
     db = SessionLocal()
     assert all("203.0.113.5" not in r.ip_hash for r in db.query(TrialRun).all())  # only hashes stored
     db.close()
