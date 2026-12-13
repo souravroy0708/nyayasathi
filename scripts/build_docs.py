@@ -45,7 +45,7 @@ HEAD = """<!DOCTYPE html>
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#3949d6">
+<meta name="theme-color" content="#13296b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1020'/%3E%3Cpath d='M32 12v38M18 50h28M14 22h36M20 22l-7 14a8 4 0 0 0 14 0zM44 22l-7 14a8 4 0 0 0 14 0z' stroke='%23f5b544' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script>(function(){{try{{var t=localStorage.getItem('ns-docs-theme');}}catch(e){{}}if(!t){{t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}}document.documentElement.dataset.theme=t;}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -66,7 +66,7 @@ def header(active: str) -> str:
         for s, t, u in tops)
     return f"""<header class="site-header">
   <button class="icon-btn menu-btn" id="menu-btn" aria-label="Open navigation">{ICON['menu']}</button>
-  <a class="brand" href="index.html">{LOGO}<span>Nyaya<b>Sathi</b></span><span class="by">by {ORG['name']}</span><span class="tag">Docs</span></a>
+  <a class="brand" href="index.html">{LOGO}<span>Nyaya<b>Sathi</b></span><span class="by">by <svg class="xv-mark" viewBox="36 36 208 208" aria-hidden="true"><path class="xa" d="M40 40H96L135.8 98.5L108 140ZM108 140L135.8 181.5L96 240H40Z"/><path class="xb" d="M240 40H184L116 140L184 240H240L172 140Z"/></svg> {ORG['name']}</span><span class="tag">Docs</span></a>
   <nav class="top-links" aria-label="Primary">{links}</nav>
   <div class="header-spacer"></div>
   <button class="search-btn" id="search-btn" aria-label="Search docs">{ICON['search']}<span>Search docs</span><kbd>/</kbd></button>
@@ -192,7 +192,7 @@ def search_index() -> list[dict]:
 
 
 def main() -> None:
-    version = "4"  # bump to bust browser caches after changing CSS/JS
+    version = "5"  # bump to bust browser caches after changing CSS/JS
     DOCS.mkdir(exist_ok=True)
     (DOCS / ".nojekyll").write_text("")
     for slug in PAGES:

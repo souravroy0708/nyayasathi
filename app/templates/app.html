@@ -56,7 +56,7 @@
     <ul class="matter-list" id="matter-list" aria-label="Your matters"></ul>
     <div class="side-foot">
       <a href="{{ org.url }}" target="_blank" rel="noopener" class="side-org">
-        <span>{{ app_name }} by <b>{{ org.name }}</b></span>
+        <span>{{ app_name }} by {% include "_xv_mark.html" %}<b>{{ org.name }}</b></span>
         <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
       </a>
       <span class="side-meta"><a href="{{ org.privacy_url }}" target="_blank" rel="noopener">Privacy</a> · <a href="{{ org.terms_url }}" target="_blank" rel="noopener">Terms</a> · <a href="mailto:{{ org.email }}">Support</a></span>

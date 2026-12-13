@@ -4,7 +4,7 @@
   "use strict";
   const KEY = "ns-theme";
   const root = document.documentElement;
-  const META = { light: "#f7f7f4", dark: "#07090e" };
+  const META = { light: "#f5f6fa", dark: "#0a1846" };
 
   const read = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
   const write = (v) => { try { localStorage.setItem(KEY, v); } catch { /* private mode: theme still applies for this page */ } };

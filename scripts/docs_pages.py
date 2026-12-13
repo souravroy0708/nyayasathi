@@ -149,7 +149,7 @@ PAGES["index"] = {
     </ul>
     <a class="btn secondary" href="how-it-works.html">How the analysis works</a>
   </div>
-  <figure><img src="assets/img/opponent-view.webp" alt="Prosecution view with each argument next to the defence answer" width="1040" height="1094" loading="lazy"><figcaption>Opponent view in the app (sample data)</figcaption></figure>
+  <figure><img src="assets/img/opponent-view.webp" alt="Prosecution view with each argument next to the defence answer" width="1040" height="755" loading="lazy"><figcaption>Opponent view in the app (sample data)</figcaption></figure>
 </div></section>
 
 <section class="section"><div class="inner">
@@ -350,7 +350,7 @@ PAGES["features"] = {
 </tbody></table></div>
 
 <h2>Citation gate</h2>
-<figure><img src="assets/img/results.webp" alt="Citation check strip showing counts of verified, check source and no source, with warnings" width="1156" height="270" loading="lazy"><figcaption>The citation check and warnings appear above every analysis.</figcaption></figure>
+<figure><img src="assets/img/results.webp" alt="Citation check strip showing counts of verified, check source and no source, with warnings" width="1056" height="216" loading="lazy"><figcaption>The citation check and warnings appear above every analysis.</figcaption></figure>
 <p>Each section and precedent is labelled by a deterministic check, not by the model's own claim. See <a href="how-it-works.html#the-citation-gate">how the gate works</a>.</p>
 
 <h2>Law-era awareness</h2>
@@ -928,6 +928,15 @@ PAGES["changelog"] = {
     "lede": "Notable changes to NyayaSathi, newest first.",
     "read": "2 min read",
     "body": """
+<h2 id="v0-1-5">v0.1.5 · 14 December 2026</h2>
+<p><span class="badge info">Design</span></p>
+<ul>
+<li>Xentovia brand palette in both themes: navy and purple on light, navy with lilac on dark</li>
+<li>Xentovia X mark in the "by Xentovia" lockup, workspace sidebar, sign-in page and docs header</li>
+<li>Navy "From Xentovia" band on the home page, matching xentovia.ai</li>
+<li>Docs screenshots retaken in the new palette</li>
+</ul>
+
 <h2 id="v0-1-4">v0.1.4 · 14 December 2026</h2>
 <p><span class="badge info">Design</span></p>
 <ul>
