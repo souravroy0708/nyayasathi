@@ -4,6 +4,8 @@
 
 > The live app is a public demo instance. Use made-up test matters only, never real client data.
 
+A product of **[Xentovia Tech Private Limited](https://xentovia.ai/)**, Agentic AI for Enterprise · [sales@xentovia.ai](mailto:sales@xentovia.ai)
+
 **Two-sided, cited case analysis for Indian advocates.** An advocate tells the client's story (type, dictate, paste) and drops in the FIR, notices, PDFs and screenshots. NyayaSathi uses Google Gemini (free tier) or Anthropic Claude, with live legal research, to produce:
 
 1. Case snapshot and which law applies (BNS/BNSS/BSA or IPC/CrPC/Evidence Act, by offence date)

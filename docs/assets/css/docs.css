@@ -85,6 +85,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 40px 0; }
 .brand:hover { text-decoration: none; }
 .brand svg { color: var(--gold); }
 .brand b { color: var(--gold); }
+.brand .by { font: 500 0.74rem var(--sans); color: var(--muted); padding-left: 8px; border-left: 1px solid var(--line-strong); }
 .brand .tag { font: 600 0.68rem var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--brand); background: var(--brand-soft); padding: 3px 8px; border-radius: 999px; }
 .top-links { display: flex; gap: 4px; }
 .top-links a { color: var(--text-2); font-weight: 500; font-size: 0.93rem; padding: 8px 12px; border-radius: 8px; }
@@ -263,6 +264,14 @@ details.acc .desc { margin-left: auto; margin-right: 10px; font-weight: 400; col
 .cta-band .btn.secondary { background: #fff; color: #2734b0; border: 0; }
 .site-footer { border-top: 1px solid var(--line); padding: 36px clamp(20px, 5vw, 64px); color: var(--muted); font-size: 0.86rem; }
 .site-footer .inner { max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 16px 32px; justify-content: space-between; }
+.site-footer .inner.org { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1.3fr; gap: 28px; }
+.site-footer .inner.org > div { display: grid; align-content: start; gap: 8px; }
+.site-footer h5 { margin: 0 0 4px; font: 600 0.72rem var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.site-footer address { font-style: normal; line-height: 1.6; }
+.site-footer .org-about { display: block !important; line-height: 1.7; }
+.site-footer .inner.bottom { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 0.8rem; }
+@media (max-width: 860px) { .site-footer .inner.org { grid-template-columns: 1fr 1fr; } .site-footer .org-about { grid-column: 1 / -1; } }
+@media (max-width: 560px) { .site-footer .inner.org { grid-template-columns: 1fr; } .brand .by { display: none; } }
 .site-footer nav { display: flex; flex-wrap: wrap; gap: 18px; }
 .site-footer a { color: var(--text-2); }
 
@@ -359,7 +368,8 @@ details.acc .desc { margin-left: auto; margin-right: 10px; font-weight: 400; col
 }
 @media (max-width: 560px) {
   .flow, .stat-row { grid-template-columns: 1fr; }
-  .brand .tag { display: none; }
+  .brand .by { font: 500 0.74rem var(--sans); color: var(--muted); padding-left: 8px; border-left: 1px solid var(--line-strong); }
+.brand .tag { display: none; }
   .site-header { gap: 8px; padding: 0 12px; }
   .home-hero { padding-top: 44px; }
   .demo-body { padding: 14px; }

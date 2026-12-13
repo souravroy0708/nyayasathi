@@ -1,0 +1,36 @@
+<footer class="org-footer" aria-label="Site footer">
+  <div class="org-footer-grid">
+    <div class="org-col org-about">
+      {% include "_logo.html" %}
+      <p>{{ app_name }} is a product of <a href="{{ org.url }}" target="_blank" rel="noopener">{{ org.legal_name }}</a>. {{ org.tagline }}.</p>
+      <a class="org-visit" href="{{ org.url }}" target="_blank" rel="noopener">Visit {{ org.url | replace('https://', '') | replace('/', '') }}
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+    </div>
+    <div class="org-col">
+      <h4>Product</h4>
+      <a href="/register">Get started</a>
+      <a href="/login">Log in</a>
+      <a href="{{ docs_url }}" target="_blank" rel="noopener">Documentation</a>
+      <a href="{{ docs_url }}demo.html" target="_blank" rel="noopener">Interactive demo</a>
+      <a href="/api/docs">API reference</a>
+    </div>
+    <div class="org-col">
+      <h4>Company</h4>
+      <a href="{{ org.url }}" target="_blank" rel="noopener">About {{ org.name }}</a>
+      <a href="{{ org.security_url }}" target="_blank" rel="noopener">Security</a>
+      <a href="{{ org.privacy_url }}" target="_blank" rel="noopener">Privacy</a>
+      <a href="{{ org.terms_url }}" target="_blank" rel="noopener">Terms</a>
+      <a href="{{ org.linkedin }}" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+    <div class="org-col">
+      <h4>Contact</h4>
+      <a href="mailto:{{ org.email }}">{{ org.email }}</a>
+      <a href="{{ org.phone_href }}">{{ org.phone }}</a>
+      <address>{{ org.address }}</address>
+    </div>
+  </div>
+  <div class="org-footer-bottom">
+    <span>© {{ year }} {{ org.legal_name }}. All rights reserved.</span>
+    <span>AI-assisted analysis for enrolled advocates. Verify every authority before relying on it.</span>
+  </div>
+</footer>

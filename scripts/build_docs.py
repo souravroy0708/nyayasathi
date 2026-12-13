@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from docs_pages import LIVE_URL, PAGES, REPO_URL, SITE_NAME  # noqa: E402
+from docs_pages import LIVE_URL, ORG, PAGES, REPO_URL, SITE_NAME  # noqa: E402
 
 NAV = [
     ("Get started", ["introduction", "quickstart"]),
@@ -66,7 +66,7 @@ def header(active: str) -> str:
         for s, t, u in tops)
     return f"""<header class="site-header">
   <button class="icon-btn menu-btn" id="menu-btn" aria-label="Open navigation">{ICON['menu']}</button>
-  <a class="brand" href="index.html">{LOGO}<span>Nyaya<b>Sathi</b></span><span class="tag">Docs</span></a>
+  <a class="brand" href="index.html">{LOGO}<span>Nyaya<b>Sathi</b></span><span class="by">by {ORG['name']}</span><span class="tag">Docs</span></a>
   <nav class="top-links" aria-label="Primary">{links}</nav>
   <div class="header-spacer"></div>
   <button class="search-btn" id="search-btn" aria-label="Search docs">{ICON['search']}<span>Search docs</span><kbd>/</kbd></button>
@@ -94,10 +94,13 @@ SEARCH_DIALOG = """<div class="search-dialog" id="search-dialog" hidden role="di
   <div class="search-panel"><input id="search-input" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs"><ul class="search-results" id="search-results"></ul></div>
 </div>"""
 
-FOOTER = f"""<footer class="site-footer"><div class="inner">
-  <div><strong>{SITE_NAME}</strong> · AI case analysis for Indian advocates.<br>Not legal advice. Advocates must verify every authority before relying on it.</div>
-  <nav><a href="{LIVE_URL}">Live app</a><a href="introduction.html">Introduction</a><a href="demo.html">Demo</a><a href="api.html">API</a><a href="security.html">Security</a><a href="changelog.html">Changelog</a><a href="{REPO_URL}">GitHub</a></nav>
-</div></footer>"""
+FOOTER = f"""<footer class="site-footer"><div class="inner org">
+  <div class="org-about"><strong>{SITE_NAME}</strong> is a product of <a href="{ORG['url']}">{ORG['legal']}</a>. {ORG['tagline']}.
+    <br><a href="{ORG['url']}">Visit xentovia.ai ↗</a></div>
+  <div><h5>Product</h5><a href="{LIVE_URL}">Live app</a><a href="introduction.html">Introduction</a><a href="demo.html">Demo</a><a href="api.html">API</a><a href="changelog.html">Changelog</a><a href="{REPO_URL}">GitHub</a></div>
+  <div><h5>Company</h5><a href="{ORG['url']}">About {ORG['name']}</a><a href="{ORG['security']}">Security</a><a href="{ORG['privacy']}">Privacy</a><a href="{ORG['terms']}">Terms</a><a href="{ORG['linkedin']}">LinkedIn</a></div>
+  <div><h5>Contact</h5><a href="mailto:{ORG['email']}">{ORG['email']}</a><a href="tel:+918065535500">{ORG['phone']}</a><address>{ORG['address']}</address></div>
+</div><div class="inner bottom"><span>© 2026 {ORG['legal']}. All rights reserved.</span><span>Not legal advice. Advocates must verify every authority before relying on it.</span></div></footer>"""
 
 
 def scripts(extra: list[str]) -> str:
@@ -189,7 +192,7 @@ def search_index() -> list[dict]:
 
 
 def main() -> None:
-    version = "3"  # bump to bust browser caches after changing CSS/JS
+    version = "4"  # bump to bust browser caches after changing CSS/JS
     DOCS.mkdir(exist_ok=True)
     (DOCS / ".nojekyll").write_text("")
     for slug in PAGES:

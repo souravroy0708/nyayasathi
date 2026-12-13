@@ -10,13 +10,35 @@
   {% include "_logo.html" %}
   {% if demo_mode %}<span class="demo-badge" title="Set GEMINI_API_KEY or ANTHROPIC_API_KEY to enable real analysis">Demo mode</span>{% endif %}
   <div class="spacer"></div>
-  <div class="user-menu">
-    <span class="user-name">{{ user.name }}</span>
-    <span class="avatar" aria-hidden="true">{{ first_name[:1]|upper }}</span>
-    <button class="btn quiet sm" id="logout-btn" title="Log out">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l4-4-4-4M14 12H4"/></svg>
-      <span class="logout-label">Log out</span>
+  {% include "_theme_toggle.html" %}
+  <div class="account">
+    <button type="button" class="account-btn" data-menu="account-menu" aria-haspopup="true" aria-expanded="false" aria-label="Account menu">
+      <span class="user-name">{{ user.name }}</span>
+      <span class="avatar" aria-hidden="true">{{ first_name[:1]|upper }}</span>
+      <svg class="chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
     </button>
+    <div class="menu" id="account-menu" role="menu" hidden>
+      <div class="menu-head">
+        <span class="avatar" aria-hidden="true">{{ first_name[:1]|upper }}</span>
+        <div><b>{{ user.name }}</b><span>{{ user.email }}</span></div>
+      </div>
+      <div class="menu-sep"></div>
+      <div class="menu-label">Appearance</div>
+      <div class="theme-seg" role="radiogroup" aria-label="Theme">
+        <button type="button" role="radio" data-theme-set="light" aria-checked="true">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>Light</button>
+        <button type="button" role="radio" data-theme-set="dark" aria-checked="false">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Dark</button>
+      </div>
+      <div class="menu-sep"></div>
+      <a class="menu-item" role="menuitem" href="{{ docs_url }}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6M8 11h6"/></svg>Documentation</a>
+      <a class="menu-item" role="menuitem" href="mailto:{{ org.email }}?subject={{ app_name | urlencode }}%20support">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>Contact {{ org.name }}</a>
+      <div class="menu-sep"></div>
+      <button type="button" class="menu-item danger" role="menuitem" id="logout-btn">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l4-4-4-4M14 12H4"/></svg>Log out</button>
+    </div>
   </div>
 </header>
 
@@ -32,6 +54,13 @@
     </div>
     <div class="side-label">Matters</div>
     <ul class="matter-list" id="matter-list" aria-label="Your matters"></ul>
+    <div class="side-foot">
+      <a href="{{ org.url }}" target="_blank" rel="noopener" class="side-org">
+        <span>{{ app_name }} by <b>{{ org.name }}</b></span>
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
+      </a>
+      <span class="side-meta"><a href="{{ org.privacy_url }}" target="_blank" rel="noopener">Privacy</a> · <a href="{{ org.terms_url }}" target="_blank" rel="noopener">Terms</a> · <a href="mailto:{{ org.email }}">Support</a></span>
+    </div>
   </aside>
   <div class="scrim only-mobile" id="scrim" hidden></div>
 
@@ -180,4 +209,4 @@
 
 <div class="toast" id="toast" role="status" hidden></div>
 {% endblock %}
-{% block scripts %}<script src="/static/js/app.js?v=4" defer></script>{% endblock %}
+{% block scripts %}<script src="/static/js/app.js?v=5" defer></script>{% endblock %}

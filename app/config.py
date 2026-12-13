@@ -30,6 +30,20 @@ class Settings(BaseSettings):
     app_name: str = "NyayaSathi"
     environment: str = "development"  # development | production
 
+    # Organisation branding (shown in headers, footers and legal links). Override via environment if needed.
+    org_name: str = "Xentovia"
+    org_legal_name: str = "Xentovia Tech Private Limited"
+    org_tagline: str = "Agentic AI for Enterprise"
+    org_url: str = "https://xentovia.ai/"
+    org_email: str = "sales@xentovia.ai"
+    org_phone: str = "+91 80 6553 5500"
+    org_address: str = "Plot 77, BHIVE Premium Whitefield Campus, 6th Road, near JBR Tech Park, Whitefield, Bengaluru, Karnataka 560066"
+    org_linkedin: str = "https://www.linkedin.com/company/xentovia-ai"
+    org_privacy_url: str = "https://xentovia.ai/privacy/"
+    org_terms_url: str = "https://xentovia.ai/terms/"
+    org_security_url: str = "https://xentovia.ai/security/"
+    docs_url: str = "https://souravroy0708.github.io/nyayasathi/"
+
     # Security
     secret_key: str = "change-me-in-production-use-a-long-random-string"
     access_token_minutes: int = 60 * 12

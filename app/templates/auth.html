@@ -24,10 +24,11 @@
         <div class="row"><span class="chip teal">Next step</span><span class="grow">Anticipatory bail under BNSS s.482</span></div>
       </div>
     </div>
-    <div class="aside-foot">For enrolled advocates. AI-assisted research; verify before filing.</div>
+    <div class="aside-foot">A product of <a href="{{ org.url }}" target="_blank" rel="noopener">{{ org.legal_name }}</a> · {{ org.tagline }}</div>
   </aside>
 
-  <main class="auth-main">
+  <main class="auth-main" id="main">
+    <div class="auth-tools">{% include "_theme_toggle.html" %}</div>
     <div class="auth-card">
       {% include "_logo.html" %}
       {% if mode == 'login' %}
@@ -63,7 +64,8 @@
       <p class="switch">
         {% if mode == 'login' %}New to {{ app_name }}? <a href="/register">Create an account</a>{% else %}Already have an account? <a href="/login">Log in</a>{% endif %}
       </p>
-      {% if mode == 'register' %}<p class="auth-legal">By creating an account you confirm you are an enrolled advocate or work under one, and that AI output will be reviewed before use.</p>{% endif %}
+      {% if mode == 'register' %}<p class="auth-legal">By creating an account you confirm you are an enrolled advocate or work under one, and that AI output will be reviewed before use. See the <a href="{{ org.terms_url }}" target="_blank" rel="noopener">Terms</a> and <a href="{{ org.privacy_url }}" target="_blank" rel="noopener">Privacy Policy</a>.</p>{% endif %}
+      <p class="auth-org">{{ app_name }} by <a href="{{ org.url }}" target="_blank" rel="noopener">{{ org.name }}</a> · <a href="mailto:{{ org.email }}">{{ org.email }}</a></p>
     </div>
   </main>
 </div>

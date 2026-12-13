@@ -4,15 +4,16 @@
 <header class="nav" id="nav">
   {% include "_logo.html" %}
   <nav aria-label="Primary">
-    <div class="nav-links"><a href="#features">Product</a><a href="#how">How it works</a><a href="#trust">Trust</a></div>
+    <div class="nav-links"><a href="#features">Product</a><a href="#how">How it works</a><a href="#trust">Trust</a><a href="{{ docs_url }}" target="_blank" rel="noopener">Docs</a><a href="{{ org.url }}" target="_blank" rel="noopener">{{ org.name }} <span aria-hidden="true">↗</span></a></div>
+    {% include "_theme_toggle.html" %}
     <a href="/login" class="btn ghost sm">Log in</a>
     <a href="/register" class="btn primary sm">Get started</a>
   </nav>
 </header>
 
-<main>
+<main id="main">
   <section class="hero">
-    <span class="eyebrow"><b>NEW</b> Built for BNS, BNSS and BSA</span>
+    <a class="eyebrow" href="{{ org.url }}" target="_blank" rel="noopener"><b>{{ org.name | upper }}</b> A new product from {{ org.name }} · Built for BNS, BNSS and BSA</a>
     <h1>Your case. <em>Both sides.</em> Cited.</h1>
     <p class="lead">NyayaSathi reads the client's story, the FIR and every screenshot, then builds the prosecution's strongest case, answers it point by point, and recommends a lawful strategy. Every authority is checked against a live source.</p>
     <div class="cta">
@@ -98,6 +99,25 @@
       <h2>Built for advocates who <em>can't afford</em> to be wrong</h2>
       <p>Your matters are private to your account. The AI shows its working, flags what it could not confirm, and never suggests anything unlawful.</p>
     </div>
+    <div class="trust-grid">
+      <div><b>Private by design</b><span>Each advocate sees only their own matters. Passwords are hashed, sessions are HttpOnly and every request checks ownership.</span></div>
+      <div><b>Shows its working</b><span>Every section and precedent links to the source found during research, or is flagged for you to verify.</span></div>
+      <div><b>Lawful strategy only</b><span>Bail, quashing, settlement where allowed and trial defence. Never hiding evidence or influencing witnesses.</span></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="org-band">
+      <div class="org-band-copy">
+        <span class="kicker">From {{ org.name }}</span>
+        <h2>From the makers of <em>{{ org.tagline }}</em></h2>
+        <p>{{ app_name }} is made by {{ org.legal_name }}, the Bengaluru company whose AI agents answer calls in customers' languages, read and digitise documents, and run business operations for enterprises.</p>
+      </div>
+      <div class="org-band-cta">
+        <a class="btn primary lg" href="mailto:{{ org.email }}?subject={{ app_name | urlencode }}%20for%20my%20chambers">Talk to {{ org.name }}</a>
+        <a class="btn ghost lg" href="{{ org.url }}" target="_blank" rel="noopener">Visit {{ org.url | replace('https://', '') | replace('/', '') }}</a>
+      </div>
+    </div>
   </section>
 
   <div class="cta-band"><div class="cta-card">
@@ -107,10 +127,7 @@
   </div></div>
 </main>
 
-<footer class="foot">
-  <span>© {{ app_name }} · AI-assisted analysis for enrolled advocates. Verify every authority before relying on it.</span>
-  <nav><a href="/login">Log in</a><a href="/register">Sign up</a><a href="/api/docs">API</a></nav>
-</footer>
+{% include "_org_footer.html" %}
 <script>
   (function () { var n = document.getElementById("nav"); function s() { n.classList.toggle("scrolled", window.scrollY > 8); } s(); window.addEventListener("scroll", s, { passive: true }); })();
 </script>

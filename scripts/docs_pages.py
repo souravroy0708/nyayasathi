@@ -6,6 +6,13 @@ Change REPO_URL to your GitHub repository, then run:  python scripts/build_docs.
 SITE_NAME = "NyayaSathi"
 REPO_URL = "https://github.com/souravroy0708/nyayasathi"
 LIVE_URL = "https://xentovia.pythonanywhere.com/"
+ORG = {
+    "name": "Xentovia", "legal": "Xentovia Tech Private Limited", "tagline": "Agentic AI for Enterprise",
+    "url": "https://xentovia.ai/", "email": "sales@xentovia.ai", "phone": "+91 80 6553 5500",
+    "address": "Plot 77, BHIVE Premium Whitefield Campus, 6th Road, near JBR Tech Park, Whitefield, Bengaluru, Karnataka 560066",
+    "linkedin": "https://www.linkedin.com/company/xentovia-ai",
+    "privacy": "https://xentovia.ai/privacy/", "terms": "https://xentovia.ai/terms/", "security": "https://xentovia.ai/security/",
+}
 
 I_NOTE = '<svg class="ci" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
 I_WARN = '<svg class="ci" viewBox="0 0 24 24"><path d="M12 3l10 18H2z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M12 10v5M12 18v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
@@ -357,6 +364,10 @@ PAGES["features"] = {
 
 <h2>Export and print</h2>
 <p>Download the brief as Markdown (<code>case-brief-&lt;id&gt;-v&lt;n&gt;.md</code>), including verification warnings and the list of sources researched, or use Print to save all tabs as a PDF.</p>
+
+<h2>Light and dark themes</h2>
+<p>NyayaSathi opens in a light theme designed for long reading sessions, with a dark theme one click away. Switch from the sun and moon button in the header, or from <strong>Appearance</strong> in the account menu. The choice is remembered on each device and applied before the page draws, so there is no flash of the wrong theme.</p>
+<figure><img src="assets/img/workspace-dark.webp" alt="The workspace in the dark theme" width="1440" height="900" loading="lazy"><figcaption>The same workspace in the dark theme.</figcaption></figure>
 
 <h2>Works on a phone</h2>
 <div class="shot-pair">
@@ -917,6 +928,15 @@ PAGES["changelog"] = {
     "lede": "Notable changes to NyayaSathi, newest first.",
     "read": "2 min read",
     "body": """
+<h2 id="v0-1-4">v0.1.4 · 14 December 2026</h2>
+<p><span class="badge info">Design</span></p>
+<ul>
+<li>Light theme, now the default, plus the dark theme; switch from the header or the account menu, remembered per device, no flash on load</li>
+<li>Every colour comes from a design token; light theme text meets WCAG AA contrast</li>
+<li>Account menu with name, email, appearance, documentation and log out; full keyboard support</li>
+<li>Skip-to-content link and mobile layout fixes</li>
+</ul>
+
 <h2 id="v0-1-3">v0.1.3 · 14 December 2026</h2>
 <p><span class="badge ok">Live</span></p>
 <ul>
